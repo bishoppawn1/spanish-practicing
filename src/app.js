@@ -1,4 +1,4 @@
-import { cards } from "./cards.js?v=20260928-1";
+import { cards } from "./cards.js?v=20261018-1";
 import {
   createSession,
   skipQuestion,
@@ -10,7 +10,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20260928-1";
+} from "./quiz.js?v=20261018-1";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -153,8 +153,8 @@ function recordMiss(card) {
 function showHome() {
   setScreen("home");
   main.innerHTML = `
-    <section class="welcome"><div><h1 tabindex="-1">Spanish practice</h1><p class="intro">98 terms: greetings, introductions, calendar, and weather.</p></div></section>
-    <section class="home-grid" aria-label="Practice setup"><div class="setup-card"><h2>Practice setup</h2><div class="setup-options"><label>Practice direction<select id="direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Session length<select id="count"><option value="10">10 questions</option><option value="20">20 questions</option><option value="30">30 questions</option><option value="40">40 questions</option><option value="50">50 questions</option><option value="98">All 98 questions</option></select></label><label>Answer format<select id="mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start">Start practicing ${arrow}</button><p class="muted" id="practice-history" role="status"></p><button class="text-button" id="reset-practice">Reset practiced cards</button></div><aside class="topics-card"><h2>Vocabulary</h2><p class="muted">Review or search all 98 Spanish terms and their English translations.</p><button id="browse" class="text-button">View vocabulary <span aria-hidden="true">→</span></button></aside></section>`;
+    <section class="welcome"><div><h1 tabindex="-1">Spanish practice</h1><p class="intro">${cards.length} terms: greetings, introductions, calendar, weather, activities, food, and expressions.</p></div></section>
+    <section class="home-grid" aria-label="Practice setup"><div class="setup-card"><h2>Practice setup</h2><div class="setup-options"><label>Practice direction<select id="direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Session length<select id="count"><option value="10">10 questions</option><option value="20">20 questions</option><option value="30">30 questions</option><option value="40">40 questions</option><option value="50">50 questions</option><option value="${cards.length}">All ${cards.length} questions</option></select></label><label>Answer format<select id="mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start">Start practicing ${arrow}</button><p class="muted" id="practice-history" role="status"></p><button class="text-button" id="reset-practice">Reset practiced cards</button></div><aside class="topics-card"><h2>Vocabulary</h2><p class="muted">Review or search all ${cards.length} Spanish terms and their English translations.</p><button id="browse" class="text-button">View vocabulary <span aria-hidden="true">→</span></button></aside></section>`;
   document.querySelector("#direction").value = direction;
   document.querySelector("#count").value = String(count);
   document.querySelector("#mode").value = mode;
@@ -450,7 +450,7 @@ function showResults() {
 
 function showVocabulary() {
   setScreen("vocabulary");
-  main.innerHTML = `<section class="vocabulary"><h1 tabindex="-1">Vocabulary</h1><p class="intro">All 98 Spanish terms and their English translations.</p><label class="search-label" for="search">Find a word or phrase</label><input id="search" type="search" placeholder="Try “hola”, “Monday”, or “weather”…" autocomplete="off"><div class="word-count" id="word-count" role="status"></div><div id="word-list"></div></section>`;
+  main.innerHTML = `<section class="vocabulary"><h1 tabindex="-1">Vocabulary</h1><p class="intro">All ${cards.length} Spanish terms and their English translations.</p><label class="search-label" for="search">Find a word or phrase</label><input id="search" type="search" placeholder="Try “hola”, “Monday”, or “weather”…" autocomplete="off"><div class="word-count" id="word-count" role="status"></div><div id="word-list"></div></section>`;
   const draw = () => {
     const simplify = (text) =>
       text

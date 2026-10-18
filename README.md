@@ -2,7 +2,7 @@
 
 **[Open the app on GitHub Pages](https://bishoppawn1.github.io/spanish-practicing/)**
 
-A text-only learning app for Spanish greetings, introductions, calendar vocabulary, and weather. Includes all 98 cards from [Spanish Greetings and Introductions Wes](https://quizlet.com/1203332246/spanish-greetings-and-introductions-wes-flash-cards/) by Maritza_Wesberry. No flashcard images, accounts, backend, or API keys.
+A text-only learning app for Spanish greetings, introductions, calendar vocabulary, weather, activities, food, and common expressions. Includes all 98 cards from [Spanish Greetings and Introductions Wes](https://quizlet.com/1203332246/spanish-greetings-and-introductions-wes-flash-cards/) by Maritza_Wesberry, plus 60 distinct entries from the five worksheets supplied by the user. No flashcard images, accounts, backend, or API keys.
 
 ## Practice
 
@@ -11,7 +11,7 @@ A text-only learning app for Spanish greetings, introductions, calendar vocabula
 - A card is marked practiced the first time it appears in a practice round. Later rounds select only cards not yet shown, so (for example) a 20-card round followed by a 30-card round uses 30 different cards. The setup shows how many new cards remain; if fewer remain than requested, the round uses all remaining new cards. **Reset practiced cards** clears this history so every card can be selected again.
 - During practice, use **Mark as already done** on a card to reduce its chance of appearing in future sessions. Incorrect confirmed answers are saved as difficult cards and receive a much higher selection weight. This history stays in this browser and can be changed by marking a card done again after a miss.
 - A wrong answer or skip puts that card back immediately after the next card. A correct answer on its quick retry schedules it again after four other cards; a second consecutive correct answer completes it. Another wrong answer or skip restarts the quick retry. Cards correct on the first try are complete immediately.
-- Sessions mix English → Spanish and Spanish → English questions by default, initially alternating languages with a random starting language; skipped questions may change that order. You can also select a single direction. Choose 10, 20, 30, 40, 50, or all 98 questions.
+- Sessions mix English → Spanish and Spanish → English questions by default, initially alternating languages with a random starting language; skipped questions may change that order. You can also select a single direction. Choose 10, 20, 30, 40, 50, or all 158 questions.
 - In multiple-choice mode, select an answer; in typed mode, enter or dictate one. Press **Confirm answer** to submit. Typed answers accept contracted and expanded forms (for example, “I'm” and “I am”), either side of a slash-separated alternative, or the full displayed answer. Equivalent title forms such as “sir” and “Mr.” can be entered separately. For gender shorthand such as `amigo/a` or `encantado(a)`, either the masculine or feminine form is accepted. Formal/familiar labels, `(Yo)`, `(name)`, and parenthetical title abbreviations are optional. Spanish formal/familiar verb forms still need to match the prompt. Correct answers display a large green **Correct!** banner.
 - Track **correct out of answered** by unique card. The answered count increases on the first confirmed answer; the correct count increases when the card is complete. Repeat reviews do not inflate either count. The progress bar tracks completed cards.
 - The **Skipped** counter records each skip during the session, including skipping the same question again. It stays separate from the score and resets with a new session.
@@ -21,7 +21,7 @@ A text-only learning app for Spanish greetings, introductions, calendar vocabula
 - **Skip** is available during practice. It leaves the score and answered count unchanged; after you continue, the skipped card returns directly after the next card. A practice session finishes after every card has met its review requirement.
 - After a practice round, choose **Test these cards** to take a test on the exact same cards in a newly randomized order. Tests have no skip button and score one attempt per card; missed answers are shown in results without being requeued.
 - Review your results and practice only missed terms in a fresh session.
-- Browse or search all 98 terms in Vocabulary. Switching tabs preserves the session; returning to setup or reloading starts fresh.
+- Browse or search all 158 terms in Vocabulary. Switching tabs preserves the session; returning to setup or reloading starts fresh.
 - Use keys **1–4** to select a multiple-choice answer, or Tab and Enter to navigate. There is no timer.
 
 ## Development
@@ -50,5 +50,7 @@ https://bishoppawn1.github.io/spanish-practicing/
 ## Vocabulary source notes
 
 All 98 source entries are included, including synonymous cards. Images are intentionally omitted. Accents, capitalization, spacing, apostrophes, and ellipses were lightly standardized (for example, `Perdón`, `mío`, `Quién`, `días`, and `frío`). The source's `el profesor / el maestro` translation was corrected from “teacher (male/female)” to “teacher (male).” Equivalent or overlapping translations are excluded from each other's distractor choices to avoid ambiguous questions.
+
+The 60 added entries were transcribed from the printed Spanish and English columns in `IMG_0208.heic` through `IMG_0212.heic`. Repeated rows across photos (`hacer la tarea`, `las papas fritas`, `la pizza`, and `también`) appear once. The worksheet spelling and translation were corrected in these places: `A mi` → `A mí`, `Depués de` → `después de`, `to iceskate` → `To ice-skate`, `soft drinks` → `soft drink` for singular `el refresco`, and `tv` → `TV`. Capitalization and ellipses were standardized. The handwritten tracing column was not treated as new vocabulary. Close meanings such as `practicar deportes`/`jugar deportes`, `leer libros`/`leer un libro`, and `patinar`/`patinar sobre hielo` are excluded from each other's distractors.
 
 Edit vocabulary and equivalence groups in `src/cards.js`. Keep the source link and notes up to date. Agent workflow and push requirements are in [AGENTS.md](./AGENTS.md).

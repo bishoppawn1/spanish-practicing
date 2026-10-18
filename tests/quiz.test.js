@@ -19,11 +19,33 @@ import {
   markAnswerWrong,
 } from "../src/quiz.js";
 
-test("all 98 source cards have unique IDs and both translations", () => {
-  assert.equal(cards.length, 98);
-  assert.equal(new Set(cards.map((card) => card.id)).size, 98);
+test("all 98 original cards and 60 worksheet cards have unique IDs and translations", () => {
+  assert.equal(cards.length, 158);
+  assert.deepEqual(cards.map(({ id }) => id), Array.from({ length: 158 }, (_, i) => i + 1));
   for (const card of cards)
     assert.ok(card.es && card.en && card.category && card.equivalent);
+});
+test("worksheet entries are included once and overlapping meanings stay out of choices", () => {
+  assert.equal(cards.slice(98).length, 60);
+  assert.equal(new Set(cards.slice(98).map(({ es }) => es)).size, 60);
+  for (const spanish of ["bailar", "jugar fútbol", "el agua", "la pizza", "después de…", "tampoco"]) {
+    assert.ok(cards.slice(98).some((card) => card.es === spanish));
+  }
+  for (const [first, second] of [
+    ["practicar deportes", "jugar deportes"],
+    ["leer libros", "leer un libro"],
+    ["patinar", "patinar sobre hielo"],
+    ["A mí también", "también"],
+    ["A mí tampoco", "tampoco"],
+  ]) {
+    const a = cards.find((card) => card.es === first);
+    const b = cards.find((card) => card.es === second);
+    for (const direction of ["es-en", "en-es"]) {
+      const key = direction === "es-en" ? "en" : "es";
+      assert.ok(!makeQuestion(a, cards, direction).options.includes(b[key]));
+      assert.ok(!makeQuestion(b, cards, direction).options.includes(a[key]));
+    }
+  }
 });
 test("both directions have four distinct choices and exclude equivalent answers", () => {
   for (const direction of ["es-en", "en-es"]) {
@@ -50,7 +72,7 @@ test("sessions do not repeat cards; shuffling does not mutate vocabulary", () =>
   const session = createSession(cards, cards);
   assert.equal(
     new Set(session.questions.map((question) => question.card.id)).size,
-    98,
+    cards.length,
   );
   shuffle(cards, () => 0);
   assert.deepEqual(
@@ -188,7 +210,7 @@ test("hints remove only two wrong options, can only be used once, and do not cha
 
 test("mixed sessions use both languages with matching prompts and answer languages", () => {
   for (const random of [() => 0.25, () => 0.75]) {
-    for (const count of [1, 2, 10, 20, 30, 40, 50, 98]) {
+    for (const count of [1, 2, 10, 20, 30, 40, 50, cards.length]) {
       const session = createSession(cards, cards, { count, random });
       const spanish = session.questions.filter(
         (q) => q.direction === "es-en",
@@ -258,10 +280,10 @@ test("new practice rounds exclude every card already shown in practice", () => {
     30,
   );
 
-  const practicedFirstEighty = new Set(
-    cards.slice(0, 80).map(({ id }) => id),
+  const practicedExceptEighteen = new Set(
+    cards.slice(0, -18).map(({ id }) => id),
   );
-  const onlyEighteenNew = unpracticedCards(cards, practicedFirstEighty);
+  const onlyEighteenNew = unpracticedCards(cards, practicedExceptEighteen);
   const shorterRound = createSession(onlyEighteenNew, cards, {
     direction: "es-en",
     count: 30,
@@ -590,13 +612,13 @@ test("skipped cards return immediately after the next card without affecting sco
   assert.deepEqual(session.questions[1].eliminated, []);
 });
 
-test("skips for all 98 cards preserve score and require two correct reviews per skipped card", () => {
+test("skips for all cards preserve score and require two correct reviews per skipped card", () => {
   const session = createSession(cards, cards);
-  for (let i = 0; i < 98; i++) {
+  for (let i = 0; i < cards.length; i++) {
     skipQuestion(session);
     advanceQuestion(session);
   }
-  assert.equal(session.skipCount, 98);
+  assert.equal(session.skipCount, cards.length);
   assert.equal(session.answered, 0);
   assert.equal(session.correct, 0);
   assert.equal(session.index, 0);
@@ -606,11 +628,11 @@ test("skips for all 98 cards preserve score and require two correct reviews per 
     confirmAnswer(session);
     advanceQuestion(session);
   }
-  assert.equal(session.skipCount, 98);
-  assert.equal(session.correct, 98);
-  assert.equal(session.answered, 98);
-  assert.equal(session.completed, 98);
-  assert.equal(new Set(session.responses.map((r) => r.card.id)).size, 98);
+  assert.equal(session.skipCount, cards.length);
+  assert.equal(session.correct, cards.length);
+  assert.equal(session.answered, cards.length);
+  assert.equal(session.completed, cards.length);
+  assert.equal(new Set(session.responses.map((r) => r.card.id)).size, cards.length);
   assert.equal(skipQuestion(session), false);
 });
 
