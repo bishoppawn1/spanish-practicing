@@ -612,7 +612,7 @@ test("skipped cards return immediately after the next card without affecting sco
   assert.deepEqual(session.questions[1].eliminated, []);
 });
 
-test("skips for all cards preserve score and require two correct reviews per skipped card", () => {
+test("skips for all cards preserve score and eventually complete the round", () => {
   const session = createSession(cards, cards);
   for (let i = 0; i < cards.length; i++) {
     skipQuestion(session);
@@ -658,4 +658,40 @@ test("skipping the last pending question cannot finish the session", () => {
   assert.equal(session.answered, 1);
   assert.equal(session.correct, 0);
   assert.equal(session.completed, 0);
+});
+
+test("skipped card returns second, fourth, then in a random slot and counts once", () => {
+  for (const roll of [0, 0.5, 0.9999]) {
+    const session = createSession(cards.slice(0, 12), cards, { random: () => roll });
+    const id = session.questions[0].card.id;
+    const state = session.cardStates[id];
+    const position = () => session.questions.slice(session.index).findIndex(q => q.card.id === id) + 1;
+    const correct = () => {
+      assert.ok(markAnswerCorrect(session));
+      assert.ok(advanceQuestion(session));
+    };
+    skipQuestion(session);
+    advanceQuestion(session);
+    assert.equal(position(), 2);
+    correct();
+    correct();
+    assert.equal(position(), 4);
+    for (let i = 0; i < 3; i++) correct();
+    const slots = session.questions.length - session.index;
+    correct();
+    assert.equal(position(), 1 + Math.floor(roll * slots));
+    assert.equal(state.complete, false);
+    while (position() > 1) correct();
+    if (roll === 0.5) {
+      markAnswerWrong(session);
+      advanceQuestion(session);
+      assert.equal(position(), 2);
+      assert.equal(state.consecutiveCorrect, 0);
+    }
+    while (session.index < session.questions.length) correct();
+    assert.equal(state.complete, true);
+    assert.equal(session.correct, 12);
+    assert.equal(session.answered, 12);
+    assert.equal(session.skipCount, 1);
+  }
 });

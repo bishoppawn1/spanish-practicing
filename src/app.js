@@ -1,5 +1,5 @@
-import { cards } from "./cards.js?v=20261201-1";
-import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-1";
+import { cards } from "./cards.js?v=20261201-2";
+import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-2";
 import {
   shuffle,
   createSession,
@@ -12,7 +12,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261201-1";
+} from "./quiz.js?v=20261201-2";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -261,7 +261,7 @@ function renderQuestion(focusTarget) {
   const answerLanguage = question.direction === "es-en" ? "en" : "es";
   const promptLanguage = question.direction === "en-es" ? "en" : "es";
   const taskLabel = question.direction === "es-es" ? "ANSWER" : "MEANING";
-  main.innerHTML = `<section class="practice-shell"><div class="practice-top"><button class="text-button" id="back">← ${activeSet === "formative" ? "Quiz" : "Practice"} setup</button><span class="pill">${session.testMode ? "TEST · " : ""}${directionLabel}</span></div><div class="progress-heading"><span>Question <b>${session.index + 1}</b> of ${total}</span><div class="session-stats"><span id="score" role="status"><b>${session.correct}</b> correct out of <b>${session.answered}</b> answered</span>${session.testMode ? "" : `<span id="skipped-count" role="status"><b>${session.skipCount}</b> skipped</span>`}</div></div><progress max="${session.totalCards}" value="${session.completed}" aria-label="Cards completed">${session.completed} / ${session.totalCards}</progress><div class="question-card"><div class="question-meta"><span class="eyebrow">${session.testMode ? "TEST · " : ""}${session.mode === "typed" ? "TYPE THE" : "CHOOSE THE"} ${answerLanguage === "en" ? "ENGLISH" : "SPANISH"} ${taskLabel}</span>${activeSet === "original" ? `<button id="mark-done" class="known-toggle" type="button" aria-pressed="${isDone}">${isDone ? "Marked as already done" : "Mark as already done"}</button>` : ""}</div>${response ? `<div tabindex="-1" class="feedback ${response.correct ? "success" : "try-again"}"><strong><span aria-hidden="true">${response.correct ? "✓" : response.choice === null ? "→" : "✕"}</span> ${response.correct ? "Correct!" : response.choice === null ? "Skipped" : "Incorrect"}</strong>${response.reviewPending && response.correct ? "<span>One more correct review completes this card.</span>" : ""}${question.skipped && !question.revealed ? "<span>Still unanswered. This question will appear again.</span>" : ""}</div>` : ""}<h1 tabindex="-1" lang="${promptLanguage}">${escapeHtml(question.prompt)}</h1>${question.revealed ? `<p class="revealed-answer" role="status" tabindex="-1">Correct answer: <strong lang="${answerLanguage}">${escapeHtml(displayAnswer(question.answer))}</strong></p>` : ""}${question.eliminated.length ? '<p class="question-hint" role="status">Two wrong choices removed.</p>' : ""}${
+  main.innerHTML = `<section class="practice-shell"><div class="practice-top"><button class="text-button" id="back">← ${activeSet === "formative" ? "Quiz" : "Practice"} setup</button><span class="pill">${session.testMode ? "TEST · " : ""}${directionLabel}</span></div><div class="progress-heading"><span>Question <b>${session.index + 1}</b> of ${total}</span><div class="session-stats"><span id="score" role="status"><b>${session.correct}</b> correct out of <b>${session.answered}</b> answered</span>${session.testMode ? "" : `<span id="skipped-count" role="status"><b>${session.skipCount}</b> skipped</span>`}</div></div><progress max="${session.totalCards}" value="${session.completed}" aria-label="Cards completed">${session.completed} / ${session.totalCards}</progress><div class="question-card"><div class="question-meta"><span class="eyebrow">${session.testMode ? "TEST · " : ""}${session.mode === "typed" ? "TYPE THE" : "CHOOSE THE"} ${answerLanguage === "en" ? "ENGLISH" : "SPANISH"} ${taskLabel}</span>${activeSet === "original" ? `<button id="mark-done" class="known-toggle" type="button" aria-pressed="${isDone}">${isDone ? "Marked as already done" : "Mark as already done"}</button>` : ""}</div>${response ? `<div tabindex="-1" class="feedback ${response.correct ? "success" : "try-again"}"><strong><span aria-hidden="true">${response.correct ? "✓" : response.choice === null ? "→" : "✕"}</span> ${response.correct ? "Correct!" : response.choice === null ? "Skipped" : "Incorrect"}</strong>${response.reviewPending && response.correct ? "<span>This card will appear again.</span>" : ""}${question.skipped && !question.revealed ? "<span>Still unanswered. This question will appear again.</span>" : ""}</div>` : ""}<h1 tabindex="-1" lang="${promptLanguage}">${escapeHtml(question.prompt)}</h1>${question.revealed ? `<p class="revealed-answer" role="status" tabindex="-1">Correct answer: <strong lang="${answerLanguage}">${escapeHtml(displayAnswer(question.answer))}</strong></p>` : ""}${question.eliminated.length ? '<p class="question-hint" role="status">Two wrong choices removed.</p>' : ""}${
     session.mode === "typed"
       ? `<div class="typed-answer"><label for="typed-answer">Your answer</label><div class="typed-controls"><input id="typed-answer" type="text" autocomplete="off" value="${escapeHtml(response?.choice ?? "")}" ${response ? "disabled" : ""} aria-label="Your ${answerLanguage === "en" ? "English" : "Spanish"} answer"><button id="speak" class="secondary" type="button" ${response ? "disabled" : ""}>🎙 Speak answer</button></div><p id="speech-status" class="speech-status" role="status" aria-live="polite">Speech input uses your browser's speech recognition, when available.</p></div>`
       : `<div class="answers">${question.options
@@ -454,7 +454,7 @@ function announceResult() {
       : null);
   document.querySelector("#announcement").textContent = response.correct
     ? response.reviewPending
-      ? `Correct. One more correct review completes this card. ${session.correct} correct out of ${session.answered} answered.`
+      ? `Correct. This card will appear again. ${session.correct} correct out of ${session.answered} answered.`
       : `Correct! ${session.correct} correct out of ${session.answered} answered.`
     : response.choice === null
       ? `Question skipped. ${session.skipCount} skipped so far. It remains unanswered and will appear again.`

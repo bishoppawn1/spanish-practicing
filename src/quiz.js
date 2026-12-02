@@ -256,6 +256,7 @@ export function createSession(
     });
   return {
     questions,
+    random,
     totalCards: questions.length,
     completed: 0,
     cardStates: Object.fromEntries(
@@ -266,6 +267,7 @@ export function createSession(
           answered: false,
           firstAnswerCorrect: null,
           needsReview: false,
+          wasSkipped: false,
           consecutiveCorrect: 0,
           complete: false,
         },
@@ -355,7 +357,8 @@ function recordAnswer(session, question, correct) {
   }
 
   state.consecutiveCorrect++;
-  if (state.consecutiveCorrect >= 2) {
+  const requiredReviews = state.wasSkipped ? 3 : 2;
+  if (state.consecutiveCorrect >= requiredReviews) {
     state.complete = true;
     state.needsReview = false;
     session.completed++;
@@ -363,7 +366,13 @@ function recordAnswer(session, question, correct) {
     session.responses[session.index].reviewPending = false;
     return;
   }
-  insertRetry(session, question, 5);
+  let offset = state.wasSkipped ? 4 : 5;
+  if (state.wasSkipped && state.consecutiveCorrect === 2) {
+    // Every slot from next up through the bottom of the remaining pile.
+    const slots = session.questions.length - session.index;
+    offset = 1 + Math.floor(session.random() * slots);
+  }
+  insertRetry(session, question, offset);
   session.responses[session.index].reviewPending = true;
 }
 
@@ -494,6 +503,7 @@ export function advanceQuestion(session, random = Math.random) {
   if (question?.skipped) {
     session.questions.splice(session.index, 1);
     const state = session.cardStates[question.card.id];
+    state.wasSkipped = true;
     state.needsReview = true;
     state.consecutiveCorrect = 0;
     const position = Math.min(session.index + 1, session.questions.length);
