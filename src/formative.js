@@ -167,7 +167,7 @@ const challenges = [
   ["Eva guarda un suéter y un traje de baño en su mochila. ¿Cuál de las dos prendas está hecha para nadar?", "el traje de baño", ["el traje", "el abrigo", "el suéter"]],
   ["Tu abuelo lleva una pulsera de oro y un reloj de plata. ¿Cuál de los dos es de plata?", "el reloj", ["la pulsera", "el anillo", "el collar"]],
   ["La camisa de Ana es verde y su falda es azul. Luis lleva un abrigo del mismo color que la camisa de Ana. ¿De qué color es el abrigo?", "verde", ["azul", "negro", "blanco"]],
-  ["Frente al parque hay un centro comercial con tres tiendas de ropa. Tu prima entra en la segunda tienda. ¿En qué edificio está?", "el centro comercial", ["la iglesia", "la escuela", "el parque"]],
+  ["Tu tía está en el parque y su hija está en el centro comercial. ¿Dónde está tu prima?", "el centro comercial", ["la iglesia", "la escuela", "el parque"]],
   ["Luis tiene doce años. ¿Es joven o viejo?", "joven", ["viejo", "alto", "paciente"]],
   ["En Madrid hace sol. En Lima está nublado. ¿Qué tiempo hace en Lima?", "está nublado", ["hace sol", "hace viento", "hace calor"]],
 ];
