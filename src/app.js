@@ -1,5 +1,5 @@
-import { cards } from "./cards.js?v=20261201-11";
-import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-11";
+import { cards } from "./cards.js?v=20261201-12";
+import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-12";
 import {
   shuffle,
   createSession,
@@ -12,7 +12,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261201-11";
+} from "./quiz.js?v=20261201-12";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -514,10 +514,10 @@ function nextQuestion() {
 function showResults() {
   setScreen("results");
   const missed = Object.values(session.cardStates)
-    .filter((state) => state.firstAnswerCorrect === false)
+    .filter((state) => state.missed)
     .map((state) => state.card);
   const percentage = Math.round((session.correct / session.answered) * 100);
-  main.innerHTML = `<section class="results"><h1 tabindex="-1">${session.testMode ? "Test results" : activeSet === "formative" ? "Quiz results" : "Practice results"}</h1><div class="result-score"><strong>${session.correct}<span> / ${session.answered}</span></strong><p>cards completed correctly out of ${session.answered} answered</p><p>${session.skipCount} skipped</p><span class="pill">${Number.isFinite(percentage) ? percentage : 0}% ACCURACY</span></div><div class="result-actions">${missed.length ? `<button id="retry" class="primary">Review ${missed.length} first-try ${missed.length === 1 ? "miss" : "misses"} ${arrow}</button>` : ""}${!session.testMode ? `<button id="test-cards" class="${missed.length ? "secondary" : "primary"}">Test these ${session.totalCards} cards</button>` : ""}<button id="again" class="secondary">Practice again ↗</button><button id="setup" class="text-button">Back to setup</button></div>${missed.length ? `<div class="review"><h2>Missed on first try</h2>${missed.map((card) => `<div class="review-row"><span lang="es">${escapeHtml(card.es)}</span><span>${escapeHtml(card.en)}</span></div>`).join("")}</div>` : ""}</section>`;
+  main.innerHTML = `<section class="results"><h1 tabindex="-1">${session.testMode ? "Test results" : activeSet === "formative" ? "Quiz results" : "Practice results"}</h1><div class="result-score"><strong>${session.correct}<span> / ${session.answered}</span></strong><p>cards completed correctly out of ${session.answered} answered</p><p>${session.skipCount} skipped</p><span class="pill">${Number.isFinite(percentage) ? percentage : 0}% ACCURACY</span></div><div class="result-actions">${missed.length ? `<button id="retry" class="primary">Review ${missed.length} ${missed.length === 1 ? "miss" : "misses"} ${arrow}</button>` : ""}${!session.testMode ? `<button id="test-cards" class="${missed.length ? "secondary" : "primary"}">Test these ${session.totalCards} cards</button>` : ""}<button id="again" class="secondary">Practice again ↗</button><button id="setup" class="text-button">Back to setup</button></div>${missed.length ? `<div class="review"><h2>Missed cards</h2>${missed.map((card) => `<div class="review-row"><span lang="es">${escapeHtml(card.es)}</span><span>${escapeHtml(card.en)}</span></div>`).join("")}</div>` : ""}</section>`;
   if (missed.length)
     document.querySelector("#retry").onclick = () => startSession(missed);
   const testButton = document.querySelector("#test-cards");

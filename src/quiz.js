@@ -265,8 +265,7 @@ export function createSession(
         {
           card: question.card,
           answered: false,
-          firstAnswerCorrect: null,
-          needsReview: false,
+          missed: false,
           wasSkipped: false,
           consecutiveCorrect: 0,
           complete: false,
@@ -321,59 +320,25 @@ function insertRetry(session, question, offset) {
 
 function recordAnswer(session, question, correct) {
   const state = session.cardStates[question.card.id];
-  const firstAnswer = !state.answered;
-  if (firstAnswer) {
+  if (!state.answered) {
     state.answered = true;
-    state.firstAnswerCorrect = correct;
     session.answered++;
   }
 
-  // A test measures one response per card. Misses remain visible in the
-  // results, but do not trigger the spaced-review queue used during practice.
-  if (session.testMode) {
-    state.complete = true;
-    state.needsReview = false;
-    state.consecutiveCorrect = 0;
-    session.completed++;
-    if (correct && firstAnswer) session.correct++;
-    session.responses[session.index].reviewPending = false;
-    return;
-  }
-
-  if (!correct) {
-    state.needsReview = true;
-    state.consecutiveCorrect = 0;
-    insertRetry(session, question, 2);
+  if (correct && state.wasSkipped && !session.testMode && ++state.consecutiveCorrect < 3) {
+    // After the quick retry, return fourth, then at random for the final review.
+    const slots = session.questions.length - session.index;
+    const offset = state.consecutiveCorrect === 1 ? 4 : 1 + Math.floor(session.random() * slots);
+    insertRetry(session, question, offset);
     session.responses[session.index].reviewPending = true;
     return;
   }
 
-  if (!state.needsReview) {
-    state.complete = true;
-    session.completed++;
-    session.correct++;
-    session.responses[session.index].reviewPending = false;
-    return;
-  }
-
-  state.consecutiveCorrect++;
-  const requiredReviews = state.wasSkipped ? 3 : 2;
-  if (state.consecutiveCorrect >= requiredReviews) {
-    state.complete = true;
-    state.needsReview = false;
-    session.completed++;
-    session.correct++;
-    session.responses[session.index].reviewPending = false;
-    return;
-  }
-  let offset = state.wasSkipped ? 4 : 5;
-  if (state.wasSkipped && state.consecutiveCorrect === 2) {
-    // Every slot from next up through the bottom of the remaining pile.
-    const slots = session.questions.length - session.index;
-    offset = 1 + Math.floor(session.random() * slots);
-  }
-  insertRetry(session, question, offset);
-  session.responses[session.index].reviewPending = true;
+  state.complete = true;
+  state.missed = !correct;
+  session.completed++;
+  if (correct) session.correct++;
+  session.responses[session.index].reviewPending = false;
 }
 
 export function submitTypedAnswer(session, response) {
@@ -504,7 +469,6 @@ export function advanceQuestion(session, random = Math.random) {
     session.questions.splice(session.index, 1);
     const state = session.cardStates[question.card.id];
     state.wasSkipped = true;
-    state.needsReview = true;
     state.consecutiveCorrect = 0;
     const position = Math.min(session.index + 1, session.questions.length);
     session.questions.splice(position, 0, retryCopy(question));

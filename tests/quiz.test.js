@@ -102,80 +102,26 @@ test("weighted practice selection prioritizes missed cards and lowers done cards
     3,
   );
 });
-test("missed cards retry after one card and complete after two spaced correct answers", () => {
-  const [a, b, c, d, e, f, g] = cards;
-  const session = createSession([a, b, c, d, e, f, g], cards, {
-    direction: "es-en",
-    random: () => 0,
-  });
-  const first = session.questions[0];
-  assert.equal(advanceQuestion(session), false);
-  assert.equal(answerQuestion(session, "not an option"), false);
-  assert.equal(
-    answerQuestion(
-      session,
-      first.options.find((x) => x !== first.answer),
-    ),
-    true,
-  );
-  assert.equal(answerQuestion(session, first.answer), false);
-  assert.equal(session.correct, 0);
-  assert.equal(session.answered, 1);
-  assert.deepEqual(
-    session.questions.slice(0, 3).map((question) => question.card.id),
-    [a.id, b.id, a.id],
-  );
-
-  advanceQuestion(session);
-  const questionB = session.questions[session.index];
-  assert.equal(questionB.card.id, b.id);
-  answerQuestion(session, questionB.answer);
-  advanceQuestion(session);
-  const retryA = session.questions[session.index];
-  assert.equal(retryA.card.id, a.id);
-  answerQuestion(session, retryA.answer);
-  assert.equal(session.answered, 2);
-  assert.equal(session.correct, 1);
-  assert.equal(session.cardStates[a.id].complete, false);
-  assert.equal(session.questions[7].card.id, a.id);
-  assert.deepEqual(
-    session.questions.slice(3, 8).map((question) => question.card.id),
-    [c.id, d.id, e.id, f.id, a.id],
-  );
-
-  advanceQuestion(session);
-  for (const card of [c, d, e, f]) {
-    assert.equal(session.questions[session.index].card.id, card.id);
-    answerQuestion(session, session.questions[session.index].answer);
+test("wrong multiple-choice and typed answers finish the card as a miss", () => {
+  for (const mode of ["multiple-choice", "typed"]) {
+    const session = createSession(cards.slice(0, 2), cards, { mode });
+    const first = session.questions[0];
+    assert.equal(advanceQuestion(session), false);
+    if (mode === "typed") {
+      assert.ok(submitTypedAnswer(session, "wrong"));
+    } else {
+      assert.equal(answerQuestion(session, "not an option"), false);
+      assert.ok(answerQuestion(session, first.options.find(option => option !== first.answer)));
+    }
+    assert.equal(markAnswerWrong(session), false);
+    assert.equal(session.cardStates[first.card.id].missed, true);
+    assert.equal(session.answered, 1);
+    assert.equal(session.correct, 0);
+    assert.equal(session.completed, 1);
+    assert.equal(session.questions.length, 2);
     advanceQuestion(session);
+    assert.notEqual(session.questions[session.index].card.id, first.card.id);
   }
-  assert.equal(session.questions[session.index].card.id, a.id);
-  const finalA = session.questions[session.index];
-  answerQuestion(session, finalA.answer);
-  assert.equal(session.cardStates[a.id].complete, true);
-  assert.equal(session.completed, 6);
-  assert.equal(session.answered, 6);
-  assert.equal(session.correct, 6);
-});
-
-test("typed retries use the same two-correct completion rule", () => {
-  const card = cards.find((item) => item.es === "Buenos días.");
-  const session = createSession([card], cards, {
-    direction: "es-en",
-    mode: "typed",
-  });
-  submitTypedAnswer(session, "wrong");
-  assert.equal(session.answered, 1);
-  assert.equal(session.correct, 0);
-  advanceQuestion(session);
-  submitTypedAnswer(session, "good morning");
-  assert.equal(session.correct, 0);
-  assert.equal(session.cardStates[card.id].complete, false);
-  advanceQuestion(session);
-  submitTypedAnswer(session, "good morning");
-  assert.equal(session.answered, 1);
-  assert.equal(session.correct, 1);
-  assert.equal(session.completed, 1);
 });
 test("months, days and seasons use distractors from the same family", () => {
   for (const card of cards.filter((card) =>
@@ -390,7 +336,7 @@ test("self-check records correct answers without input in both modes, including 
   }
 });
 
-test("self-reported wrong answers follow practice reviews but end test attempts", () => {
+test("self-reported wrong answers finish the card in practice and tests", () => {
   const practice = createSession([cards[0]], cards, {
     direction: "es-en",
     mode: "typed",
@@ -400,7 +346,8 @@ test("self-reported wrong answers follow practice reviews but end test attempts"
   assert.equal(practice.responses[0].selfReported, true);
   assert.equal(practice.answered, 1);
   assert.equal(practice.correct, 0);
-  assert.equal(practice.questions.length, 2);
+  assert.equal(practice.questions.length, 1);
+  assert.equal(practice.completed, 1);
 
   for (const mode of ["multiple-choice", "typed"]) {
     const testSession = createSession([cards[0]], cards, {
@@ -652,12 +599,12 @@ test("skipping the last pending question cannot finish the session", () => {
   skipQuestion(session);
   advanceQuestion(session);
   assert.equal(session.index, 1);
-  assert.equal(session.questions[session.index].card.id, a.id);
-  assert.equal(session.questions[session.index + 1].card.id, b.id);
+  assert.equal(session.questions[session.index].card.id, b.id);
+  assert.equal(session.questions.length, 2);
   assert.equal(session.skipCount, 1);
   assert.equal(session.answered, 1);
   assert.equal(session.correct, 0);
-  assert.equal(session.completed, 0);
+  assert.equal(session.completed, 1);
 });
 
 test("skipped card returns second, fourth, then in a random slot and counts once", () => {
@@ -685,12 +632,12 @@ test("skipped card returns second, fourth, then in a random slot and counts once
     if (roll === 0.5) {
       markAnswerWrong(session);
       advanceQuestion(session);
-      assert.equal(position(), 2);
-      assert.equal(state.consecutiveCorrect, 0);
+      assert.equal(position(), 0);
+      assert.equal(state.missed, true);
     }
     while (session.index < session.questions.length) correct();
     assert.equal(state.complete, true);
-    assert.equal(session.correct, 12);
+    assert.equal(session.correct, roll === 0.5 ? 11 : 12);
     assert.equal(session.answered, 12);
     assert.equal(session.skipCount, 1);
   }
