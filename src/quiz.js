@@ -155,6 +155,24 @@ export function makeQuestion(
   direction = "es-en",
   random = Math.random,
 ) {
+  if (card.challenge) {
+    const options = shuffle([card.en, ...card.challenge.distractors], random);
+    return {
+      card,
+      direction: "es-es",
+      prompt: card.es,
+      answer: card.en,
+      options,
+      optionCards: Object.fromEntries(
+        options.map((option) => [
+          option,
+          pool.find((candidate) => candidate.es === option) ?? card,
+        ]),
+      ),
+      eliminated: [],
+      selected: null,
+    };
+  }
   const [promptKey, answerKey] =
     direction === "es-en" ? ["es", "en"] : ["en", "es"];
   const seen = new Set([normalize(card[answerKey])]);
@@ -362,6 +380,13 @@ export function submitTypedAnswer(session, response) {
     ...typedAnswerVariants(question.answer),
     ...question.answer.split(/\s\/\s/).flatMap(typedAnswerVariants),
   ];
+  if (question.card.challenge && /^(la|el|los|las) /.test(question.answer)) {
+    const noun = question.answer.replace(/^\S+ /, "");
+    acceptedAnswers.push(normalizeTypedAnswer(noun));
+    if (question.card.category === "Family") {
+      acceptedAnswers.push(normalizeTypedAnswer("mi " + noun));
+    }
+  }
   const correct = acceptedAnswers.includes(normalizeTypedAnswer(response));
   session.responses.push({
     card: question.card,
