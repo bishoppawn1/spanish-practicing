@@ -1,5 +1,5 @@
-import { cards } from "./cards.js?v=20261201-15";
-import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-15";
+import { cards } from "./cards.js?v=20261201-16";
+import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-16";
 import {
   shuffle,
   createSession,
@@ -12,7 +12,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261201-15";
+} from "./quiz.js?v=20261201-16";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -188,21 +188,27 @@ function showHome() {
   updatePracticeAvailability();
   document.querySelector("#browse").onclick = () => showVocabulary();
 }
-function selectedFormativeCards(pool) {
-  return pool.filter(({ category }) => {
-    if (category === "Accessories" || category === "Clothing") return selectedCategories.has("Clothing");
-    if (category === "Family") return selectedCategories.has("Family");
-    return selectedCategories.has("Other");
-  });
+function quizCategory({ category }) {
+  if (category === "Accessories" || category === "Clothing") return "Clothing";
+  if (category === "Family") return "Family";
+  return "Other";
 }
 
-function remainingFormativeCards() {
-  const pool = cluesOnly ? formativeChallenges : formativeCards;
-  return unpracticedCards(selectedFormativeCards(pool), completedFormativeIds);
+function selectedFormativeCards(pool) {
+  return pool.filter(card => selectedCategories.has(quizCategory(card)));
+}
+
+function unfinishedFormativeCards() {
+  return unpracticedCards(cluesOnly ? formativeChallenges : formativeCards, completedFormativeIds);
 }
 
 function updateFormativeAvailability(syncCount = false) {
-  const remaining = remainingFormativeCards().length;
+  const unfinished = unfinishedFormativeCards();
+  const remaining = selectedFormativeCards(unfinished).length;
+  for (const category of quizCategories) {
+    const count = unfinished.filter(card => quizCategory(card) === category).length;
+    document.querySelector(`[data-remaining="${category}"]`).textContent = `(${count} left)`;
+  }
   const input = document.querySelector("#formative-count");
   input.max = String(remaining);
   input.disabled = remaining === 0;
@@ -223,7 +229,7 @@ function showFormativeHome() {
   setScreen("formative-home");
   main.innerHTML = `<section class="welcome"><div><h1 tabindex="-1">La Familia y la Ropa</h1><p class="intro">A separate quiz with ${formativeTerms.length} Formative terms and ${formativeChallenges.length} Spanish questions.</p></div></section><section class="home-grid" aria-label="Family and clothing quiz setup"><div class="setup-card"><h2>Quiz setup</h2>
     <fieldset id="quiz-categories"><legend>Categories</legend>
-      ${quizCategories.map(name => `<label><input type="checkbox" value="${name}" ${selectedCategories.has(name) ? "checked" : ""}> ${name}</label>`).join("")}
+      ${quizCategories.map(name => `<label><input type="checkbox" value="${name}" ${selectedCategories.has(name) ? "checked" : ""}> ${name} <span data-remaining="${name}"></span></label>`).join("")}
     </fieldset>
     <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool"><option value="all">Vocabulary and Spanish questions</option><option value="clues">Spanish questions only</option></select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${formativeTerms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
   document.querySelector("#quiz-categories").onchange = ({ target }) => {
@@ -255,7 +261,7 @@ function showFormativeHome() {
 }
 function startNewRound() {
   if (activeSet === "formative") {
-    const remaining = remainingFormativeCards();
+    const remaining = selectedFormativeCards(unfinishedFormativeCards());
     if (!remaining.length) {
       sessions.formative = session = null;
       return showHome();
