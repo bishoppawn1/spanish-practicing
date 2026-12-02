@@ -1,5 +1,5 @@
-import { cards } from "./cards.js?v=20261201-4";
-import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-4";
+import { cards } from "./cards.js?v=20261201-5";
+import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-5";
 import {
   shuffle,
   createSession,
@@ -12,7 +12,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261201-4";
+} from "./quiz.js?v=20261201-5";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -32,7 +32,9 @@ let speechRecognition = null;
 const progressStorageKey = "spanish-practicing-card-progress-v1";
 const cardProgress = loadCardProgress();
 const practiceHistoryKey = "spanish-practicing-practiced-cards-v1";
-const practicedCardIds = new Set(loadPracticeHistory());
+const practicedCardIds = new Set(loadPracticeHistory(practiceHistoryKey, cards));
+const formativeHistoryKey = "spanish-practicing-formative-completed-v1";
+const completedFormativeIds = new Set(loadPracticeHistory(formativeHistoryKey, formativeCards));
 const escapeHtml = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -80,22 +82,22 @@ function saveCardProgress() {
   }
 }
 
-function loadPracticeHistory() {
+function loadPracticeHistory(key, pool) {
   try {
-    const stored = JSON.parse(localStorage.getItem(practiceHistoryKey) ?? "[]");
+    const stored = JSON.parse(localStorage.getItem(key) ?? "[]");
     return Array.isArray(stored)
-      ? stored.filter((id) => cards.some((card) => card.id === id))
+      ? stored.filter((id) => pool.some((card) => card.id === id))
       : [];
   } catch {
     return [];
   }
 }
 
-function savePracticeHistory() {
+function savePracticeHistory(key, ids) {
   try {
     localStorage.setItem(
-      practiceHistoryKey,
-      JSON.stringify([...practicedCardIds]),
+      key,
+      JSON.stringify([...ids]),
     );
   } catch {
     // Keep practice available when browser storage is unavailable.
@@ -105,7 +107,7 @@ function savePracticeHistory() {
 function markPracticed(card) {
   if (!practicedCardIds.has(card.id)) {
     practicedCardIds.add(card.id);
-    savePracticeHistory();
+    savePracticeHistory(practiceHistoryKey, practicedCardIds);
   }
 }
 
@@ -177,37 +179,59 @@ function showHome() {
   document.querySelector("#start").onclick = startNewRound;
   document.querySelector("#reset-practice").onclick = () => {
     practicedCardIds.clear();
-    savePracticeHistory();
+    savePracticeHistory(practiceHistoryKey, practicedCardIds);
     updatePracticeAvailability();
   };
   updatePracticeAvailability();
   document.querySelector("#browse").onclick = () => showVocabulary();
 }
+function remainingFormativeCards() {
+  const pool = formativeCount === formativeChallenges.length ? formativeChallenges : formativeCards;
+  return unpracticedCards(pool, completedFormativeIds);
+}
+
+function updateFormativeAvailability() {
+  const remaining = remainingFormativeCards().length;
+  const size = Math.min(remaining, formativeCount);
+  const start = document.querySelector("#start-formative");
+  start.disabled = size === 0;
+  start.textContent = size ? `Start practicing ${size} ${size === 1 ? "card" : "cards"}` : "No cards remaining";
+  document.querySelector("#formative-history").textContent =
+    `${completedFormativeIds.size} of ${formativeCards.length} cards completed · ${remaining} remaining for this selection`;
+  document.querySelector("#reset-formative").disabled = completedFormativeIds.size === 0;
+}
+
 function showFormativeHome() {
   setScreen("formative-home");
-  main.innerHTML = `<section class="welcome"><div><h1 tabindex="-1">La Familia y la Ropa</h1><p class="intro">A separate quiz with ${formativeTerms.length} Formative terms and ${formativeChallenges.length} Spanish questions.</p></div></section><section class="home-grid" aria-label="Family and clothing quiz setup"><div class="setup-card"><h2>Quiz setup</h2><div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Session length<select id="formative-count"><option value="18">Spanish questions only (18)</option><option value="20">20 questions</option><option value="50">50 questions</option><option value="${formativeCards.length}">All ${formativeCards.length} questions</option></select></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing ${arrow}</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${formativeTerms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
+  main.innerHTML = `<section class="welcome"><div><h1 tabindex="-1">La Familia y la Ropa</h1><p class="intro">A separate quiz with ${formativeTerms.length} Formative terms and ${formativeChallenges.length} Spanish questions.</p></div></section><section class="home-grid" aria-label="Family and clothing quiz setup"><div class="setup-card"><h2>Quiz setup</h2><div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Session length<select id="formative-count"><option value="18">Spanish questions only (18)</option><option value="20">20 questions</option><option value="50">50 questions</option><option value="${formativeCards.length}">All ${formativeCards.length} questions</option></select></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${formativeTerms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
   document.querySelector("#formative-direction").value = formativeDirection;
   document.querySelector("#formative-count").value = String(formativeCount);
   document.querySelector("#formative-mode").value = formativeMode;
   document.querySelector("#formative-direction").onchange = (event) => { formativeDirection = event.target.value; };
-  document.querySelector("#formative-count").onchange = (event) => { formativeCount = Number(event.target.value); };
+  document.querySelector("#formative-count").onchange = (event) => { formativeCount = Number(event.target.value); updateFormativeAvailability(); };
   document.querySelector("#formative-mode").onchange = (event) => { formativeMode = event.target.value; };
+  document.querySelector("#reset-formative").onclick = () => {
+    completedFormativeIds.clear();
+    savePracticeHistory(formativeHistoryKey, completedFormativeIds);
+    updateFormativeAvailability();
+  };
+  updateFormativeAvailability();
   document.querySelector("#start-formative").onclick = startNewRound;
   document.querySelector("#browse-formative").onclick = () => showVocabulary(true);
 }
 function startNewRound() {
   if (activeSet === "formative") {
-    if (formativeCount === formativeChallenges.length) return startSession(formativeChallenges);
-    const challengeCount = formativeCount === formativeCards.length
-      ? formativeChallenges.length
-      : Math.min(formativeChallenges.length, Math.max(4, Math.round(formativeCount / 10)));
-    const selected = formativeCount === formativeCards.length
-      ? formativeCards
-      : [
-          ...shuffle(formativeTerms).slice(0, formativeCount - challengeCount),
-          ...shuffle(formativeChallenges).slice(0, challengeCount),
-        ];
-    startSession(selected, selected.length);
+    const remaining = remainingFormativeCards();
+    if (!remaining.length) {
+      sessions.formative = session = null;
+      return showHome();
+    }
+    if (remaining.length <= formativeCount) return startSession(remaining);
+    const terms = shuffle(remaining.filter(card => !card.challenge));
+    const clues = shuffle(remaining.filter(card => card.challenge));
+    const targetClues = Math.max(4, Math.round(formativeCount / 10));
+    const termCount = Math.min(terms.length, formativeCount - Math.min(clues.length, targetClues));
+    startSession([...terms.slice(0, termCount), ...clues.slice(0, formativeCount - termCount)]);
     return;
   }
   const freshCards = unpracticedCards(cards, practicedCardIds);
@@ -252,6 +276,11 @@ function renderQuestion(focusTarget) {
     (session.questions[session.index]?.skipped
       ? { correct: false, choice: null }
       : null);
+  if (activeSet === "formative" && !session.testMode &&
+      session.cardStates[question.card.id].complete && !completedFormativeIds.has(question.card.id)) {
+    completedFormativeIds.add(question.card.id);
+    savePracticeHistory(formativeHistoryKey, completedFormativeIds);
+  }
   const showCorrect = question.revealed || response?.correct;
   const total = session.questions.length;
   const isDone = Boolean(cardProgress[question.card.id]?.done);
