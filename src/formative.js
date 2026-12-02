@@ -162,7 +162,7 @@ const challenges = [
   ["Tu hijo te presenta a su hija recién nacida. ¿Qué es esa niña para ti?", "la nieta", ["la sobrina", "la prima", "la hermana"]],
   ["La esposa de tu hermano, ¿qué es para ti?", "la cuñada", ["la prima", "la hermana", "la madre"]],
   ["El esposo de tu hermana, ¿qué es para ti?", "el cuñado", ["el primo", "el hermano", "el padre"]],
-  ["Clara lleva una bufanda de lana y una pulsera de plata. ¿Cuál de las dos se enrolla alrededor del cuello?", "la bufanda", ["la falda", "la chaqueta", "la pulsera"]],
+  ["Clara lleva una falda azul y una bufanda verde. ¿Qué lleva Clara que es verde?", "la bufanda", ["la falda", "la chaqueta", "la pulsera"]],
   ["Para salir a la nieve, Pablo se pone guantes y luego zapatos. ¿Qué se pone en las manos?", "los guantes", ["los zapatos", "los calcetines / las medias", "los pantalones"]],
   ["Eva guarda un suéter y un traje de baño en su mochila. ¿Cuál de las dos prendas está hecha para nadar?", "el traje de baño", ["el traje", "el abrigo", "el suéter"]],
   ["Tu abuelo lleva una pulsera de oro y un reloj de plata. ¿Cuál de los dos es de plata?", "el reloj", ["la pulsera", "el anillo", "el collar"]],
