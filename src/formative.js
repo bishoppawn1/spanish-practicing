@@ -156,7 +156,7 @@ const challenges = [
   ["El padre de tu padre es tu pariente. ¿Qué parentesco tiene contigo?", "el abuelo", ["el tío", "el primo", "el nieto"]],
   ["La hermana de tu madre viene a cenar. ¿Qué parentesco tiene contigo?", "la tía", ["la abuela", "la hija", "la prima"]],
   ["El hermano de tu padre vive en otra ciudad. ¿Qué parentesco tiene contigo?", "el tío", ["el abuelo", "el sobrino", "el esposo"]],
-  ["Tu hermano tiene dos hijos. La niña lleva una bufanda azul. ¿Qué es esa niña para ti?", "la sobrina", ["la nieta", "la prima", "la cuñada"]],
+  ["¿Qué parentesco tiene contigo la hija de tu hermano?", "la sobrina", ["la nieta", "la prima", "la cuñada"]],
   ["Tu hermana tiene un hijo. ¿Qué parentesco tiene ese niño contigo?", "el sobrino", ["el primo", "el nieto", "el cuñado"]],
   ["La hermana de tu padre tiene un hijo. ¿Qué es ese hijo para ti?", "el primo", ["el sobrino", "el nieto", "el hermano"]],
   ["Tu hijo te presenta a su hija recién nacida. ¿Qué es esa niña para ti?", "la nieta", ["la sobrina", "la prima", "la hermana"]],
