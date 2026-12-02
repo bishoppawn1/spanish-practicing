@@ -1,5 +1,5 @@
-import { cards } from "./cards.js?v=20261201-7";
-import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-7";
+import { cards } from "./cards.js?v=20261201-8";
+import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-8";
 import {
   shuffle,
   createSession,
@@ -12,7 +12,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261201-7";
+} from "./quiz.js?v=20261201-8";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");

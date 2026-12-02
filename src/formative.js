@@ -168,7 +168,7 @@ const challenges = [
   ["Tu abuelo lleva una pulsera y un reloj de plata. ¿Cuál de los dos mira para saber si llega tarde al concierto?", "el reloj", ["la pulsera", "el anillo", "el collar"]],
   ["La camisa de Ana es verde y su falda es azul. Luis lleva un abrigo del mismo color que la camisa de Ana. ¿De qué color es el abrigo?", "verde", ["azul", "negro", "blanco"]],
   ["Frente al parque hay un centro comercial con tres tiendas de ropa. Tu prima entra en la segunda tienda. ¿En qué edificio está?", "el centro comercial", ["la iglesia", "la escuela", "el parque"]],
-  ["Luis es alto, joven y paciente. ¿Cuál de esos tres adjetivos describe su edad?", "joven", ["viejo", "alto", "paciente"]],
+  ["Luis tiene doce años. ¿Es joven o viejo?", "joven", ["viejo", "alto", "paciente"]],
   ["El pronóstico dice: «Por la mañana hace sol. Por la tarde está nublado». Según el pronóstico, ¿qué expresión corresponde a la tarde?", "está nublado", ["hace sol", "hace viento", "hace calor"]],
 ];
 
