@@ -159,7 +159,7 @@ const challenges = [
   ["La hija de tu hermano, ¿qué es para ti?", "la sobrina", ["la nieta", "la prima", "la cuñada"]],
   ["El hijo de tu hermana, ¿qué es para ti?", "el sobrino", ["el primo", "el nieto", "el cuñado"]],
   ["La hermana de tu padre tiene un hijo. ¿Qué es ese hijo para ti?", "el primo", ["el sobrino", "el nieto", "el hermano"]],
-  ["Tu hijo te presenta a su hija recién nacida. ¿Qué es esa niña para ti?", "la nieta", ["la sobrina", "la prima", "la hermana"]],
+  ["La hija de tu hijo, ¿qué es para ti?", "la nieta", ["la sobrina", "la prima", "la hermana"]],
   ["La esposa de tu hermano, ¿qué es para ti?", "la cuñada", ["la prima", "la hermana", "la madre"]],
   ["El esposo de tu hermana, ¿qué es para ti?", "el cuñado", ["el primo", "el hermano", "el padre"]],
   ["Clara lleva una falda azul y una bufanda verde. ¿Qué lleva Clara que es verde?", "la bufanda", ["la falda", "la chaqueta", "la pulsera"]],
