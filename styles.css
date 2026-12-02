@@ -216,6 +216,7 @@ label {
   font-size: 14px;
   font-weight: 600;
 }
+.setup-options input[type="number"],
 select {
   display: block;
   width: 100%;
