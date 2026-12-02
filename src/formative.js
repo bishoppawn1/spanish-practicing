@@ -165,7 +165,7 @@ const challenges = [
   ["Clara lleva una bufanda de lana y una pulsera de plata. ¿Cuál de las dos se enrolla alrededor del cuello?", "la bufanda", ["la falda", "la chaqueta", "la pulsera"]],
   ["Para salir a la nieve, Pablo se pone guantes y luego zapatos. ¿Qué se pone en las manos?", "los guantes", ["los zapatos", "los calcetines / las medias", "los pantalones"]],
   ["Eva guarda un suéter y un traje de baño en su mochila. ¿Cuál de las dos prendas está hecha para nadar?", "el traje de baño", ["el traje", "el abrigo", "el suéter"]],
-  ["Tu abuelo lleva una pulsera y un reloj de plata. ¿Cuál de los dos mira para saber si llega tarde al concierto?", "el reloj", ["la pulsera", "el anillo", "el collar"]],
+  ["Tu abuelo lleva una pulsera de oro y un reloj de plata. ¿Cuál de los dos es de plata?", "el reloj", ["la pulsera", "el anillo", "el collar"]],
   ["La camisa de Ana es verde y su falda es azul. Luis lleva un abrigo del mismo color que la camisa de Ana. ¿De qué color es el abrigo?", "verde", ["azul", "negro", "blanco"]],
   ["Frente al parque hay un centro comercial con tres tiendas de ropa. Tu prima entra en la segunda tienda. ¿En qué edificio está?", "el centro comercial", ["la iglesia", "la escuela", "el parque"]],
   ["Luis tiene doce años. ¿Es joven o viejo?", "joven", ["viejo", "alto", "paciente"]],
