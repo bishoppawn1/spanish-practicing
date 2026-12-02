@@ -163,7 +163,7 @@ const challenges = [
   ["La esposa de tu hermano, ¿qué es para ti?", "la cuñada", ["la prima", "la hermana", "la madre"]],
   ["El esposo de tu hermana, ¿qué es para ti?", "el cuñado", ["el primo", "el hermano", "el padre"]],
   ["Clara lleva una falda azul y una bufanda verde. ¿Qué lleva Clara que es verde?", "la bufanda", ["la falda", "la chaqueta", "la pulsera"]],
-  ["Para salir a la nieve, Pablo se pone guantes y luego zapatos. ¿Qué se pone en las manos?", "los guantes", ["los zapatos", "los calcetines / las medias", "los pantalones"]],
+  ["Tu hermano lleva una bufanda y tu primo lleva guantes. ¿Qué lleva el hijo de tu tío?", "los guantes", ["la bufanda", "los calcetines / las medias", "los pantalones"]],
   ["Eva lleva un suéter y su hermana lleva un traje de baño. ¿Qué lleva la hermana de Eva?", "el traje de baño", ["el traje", "el abrigo", "el suéter"]],
   ["Tu abuelo lleva una pulsera de oro y un reloj de plata. ¿Cuál de los dos es de plata?", "el reloj", ["la pulsera", "el anillo", "el collar"]],
   ["Ana lleva una camisa verde y una falda azul. ¿De qué color es la camisa de Ana?", "verde", ["azul", "negro", "blanco"]],
