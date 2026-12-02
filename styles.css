@@ -206,6 +206,22 @@ main {
   font-size: 25px;
   margin-bottom: 24px;
 }
+#quiz-categories {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+#quiz-categories legend {
+  font-size: 14px;
+  font-weight: 600;
+}
+#quiz-categories label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 16px;
+  gap: 6px;
+}
 .setup-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
