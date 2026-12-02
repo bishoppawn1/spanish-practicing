@@ -169,7 +169,7 @@ const challenges = [
   ["La camisa de Ana es verde y su falda es azul. Luis lleva un abrigo del mismo color que la camisa de Ana. ¿De qué color es el abrigo?", "verde", ["azul", "negro", "blanco"]],
   ["Frente al parque hay un centro comercial con tres tiendas de ropa. Tu prima entra en la segunda tienda. ¿En qué edificio está?", "el centro comercial", ["la iglesia", "la escuela", "el parque"]],
   ["Luis tiene doce años. ¿Es joven o viejo?", "joven", ["viejo", "alto", "paciente"]],
-  ["El pronóstico dice: «Por la mañana hace sol. Por la tarde está nublado». Según el pronóstico, ¿qué expresión corresponde a la tarde?", "está nublado", ["hace sol", "hace viento", "hace calor"]],
+  ["En la ciudad hace sol. En el campo está nublado. ¿Qué tiempo hace en el campo?", "está nublado", ["hace sol", "hace viento", "hace calor"]],
 ];
 
 export const formativeChallenges = challenges.map(([es, en, distractors], index) => ({
