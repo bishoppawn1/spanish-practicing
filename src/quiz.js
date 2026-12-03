@@ -354,6 +354,9 @@ export function submitTypedAnswer(session, response) {
     ...typedAnswerVariants(question.answer),
     ...question.answer.split(/\s\/\s/).flatMap(typedAnswerVariants),
   ];
+  if (question.direction === "es-en" && question.card.englishAlternatives) {
+    acceptedAnswers.push(...question.card.englishAlternatives.flatMap(typedAnswerVariants));
+  }
   if (question.card.challenge && /^(la|el|los|las) /.test(question.answer)) {
     const noun = question.answer.replace(/^\S+ /, "");
     acceptedAnswers.push(normalizeTypedAnswer(noun));

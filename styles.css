@@ -897,3 +897,9 @@ input::placeholder {
     transition: none !important;
   }
 }
+
+.word-row .use-label {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}

@@ -1,5 +1,6 @@
-import { cards } from "./cards.js?v=20261201-19";
-import { formativeCards, formativeChallenges, formativeTerms } from "./formative.js?v=20261201-19";
+import { cards } from "./cards.js?v=20261202-1";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261202-1";
+import { verbTerms, verbChallenges } from "./verbs.js?v=20261202-1";
 import {
   shuffle,
   createSession,
@@ -12,32 +13,55 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261201-19";
+} from "./quiz.js?v=20261202-1";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
 const formativeTab = document.querySelector("#formative-tab");
+const verbsTab = document.querySelector("#verbs-tab");
 const vocabularyTab = document.querySelector("#vocabulary-tab");
 let session = null;
-const sessions = { original: null, formative: null };
+const sessions = { original: null, formative: null, verbs: null };
 let activeSet = "original";
 let direction = "mixed";
 let count = cards.length;
 let mode = "multiple-choice";
-let formativeDirection = "mixed";
-let formativeCount = null; // Default to all available cards.
-const quizCategories = ["Clothing", "Family", "Other"];
-const selectedCategories = new Set(quizCategories);
-let cluesOnly = false;
-let formativeMode = "multiple-choice";
 let screen = "home";
 let speechRecognition = null;
 const progressStorageKey = "spanish-practicing-card-progress-v1";
 const cardProgress = loadCardProgress();
 const practiceHistoryKey = "spanish-practicing-practiced-cards-v1";
 const practicedCardIds = new Set(loadPracticeHistory(practiceHistoryKey, cards));
-const formativeHistoryKey = "spanish-practicing-formative-completed-v1";
-const completedFormativeIds = new Set(loadPracticeHistory(formativeHistoryKey, formativeCards));
+function createCourse({ title, intro, categories, terms, challenges, historyKey, categoryOf }) {
+  const pool = [...terms, ...challenges];
+  return {
+    title, intro, categories, terms, challenges, historyKey, pool, categoryOf,
+    completed: new Set(loadPracticeHistory(historyKey, pool)),
+    selectedCategories: new Set(categories),
+    direction: "mixed",
+    count: null,
+    cluesOnly: false,
+    mode: "multiple-choice",
+  };
+}
+const courses = {
+  formative: createCourse({
+    title: "La Familia y la Ropa",
+    intro: `A separate quiz with ${formativeTerms.length} Formative terms and ${formativeChallenges.length} Spanish questions.`,
+    categories: ["Clothing", "Family", "Other"],
+    terms: formativeTerms, challenges: formativeChallenges,
+    historyKey: "spanish-practicing-formative-completed-v1",
+    categoryOf: quizCategory,
+  }),
+  verbs: createCourse({
+    title: "Tener y ser",
+    intro: "Practice eight uses of tener and three uses of ser. For ser, description covers appearance, characteristic covers personality, and relationship tells how people are related.",
+    categories: ["Tener", "Ser"],
+    terms: verbTerms, challenges: verbChallenges,
+    historyKey: "spanish-practicing-tener-ser-completed-v1",
+    categoryOf: card => card.category,
+  }),
+};
 const escapeHtml = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -55,8 +79,8 @@ const arrow = '<span aria-hidden="true">↗</span>';
 
 function setScreen(name) {
   screen = name;
-  const current = name === "vocabulary" ? vocabularyTab : activeSet === "formative" ? formativeTab : practiceTab;
-  for (const tab of [practiceTab, formativeTab, vocabularyTab]) {
+  const current = name === "vocabulary" ? vocabularyTab : activeSet === "verbs" ? verbsTab : activeSet === "formative" ? formativeTab : practiceTab;
+  for (const tab of [practiceTab, formativeTab, verbsTab, vocabularyTab]) {
     tab.classList.toggle("active", tab === current);
     if (tab === current) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
@@ -161,7 +185,7 @@ function recordMiss(card) {
 }
 
 function showHome() {
-  if (activeSet === "formative") return showFormativeHome();
+  if (courses[activeSet]) return showCourseHome();
   setScreen("home");
   main.innerHTML = `
     <section class="welcome"><div><h1 tabindex="-1">Spanish practice</h1><p class="intro">${cards.length} terms: greetings, introductions, calendar, weather, activities, food, and expressions.</p></div></section>
@@ -194,81 +218,86 @@ function quizCategory({ category }) {
   return "Other";
 }
 
-function selectedFormativeCards(pool) {
-  return pool.filter(card => selectedCategories.has(quizCategory(card)));
+function selectedCourseCards(pool) {
+  const course = courses[activeSet];
+  return pool.filter(card => course.selectedCategories.has(course.categoryOf(card)));
 }
 
-function unfinishedFormativeCards() {
-  return unpracticedCards(cluesOnly ? formativeChallenges : formativeCards, completedFormativeIds);
+function unfinishedCourseCards() {
+  const course = courses[activeSet];
+  return unpracticedCards(course.cluesOnly ? course.challenges : course.pool, course.completed);
 }
 
-function updateFormativeAvailability(syncCount = false) {
-  const unfinished = unfinishedFormativeCards();
-  const remaining = selectedFormativeCards(unfinished).length;
-  for (const category of quizCategories) {
-    const count = unfinished.filter(card => quizCategory(card) === category).length;
+function updateCourseAvailability(syncCount = false) {
+  const course = courses[activeSet];
+  const unfinished = unfinishedCourseCards();
+  const remaining = selectedCourseCards(unfinished).length;
+  for (const category of course.categories) {
+    const count = unfinished.filter(card => course.categoryOf(card) === category).length;
     document.querySelector(`[data-remaining="${category}"]`).textContent = `(${count} left)`;
   }
   const input = document.querySelector("#formative-count");
   input.max = String(remaining);
   input.disabled = remaining === 0;
-  if (syncCount) input.value = remaining ? String(Math.min(formativeCount ?? remaining, remaining)) : "";
+  if (syncCount) input.value = remaining ? String(Math.min(course.count ?? remaining, remaining)) : "";
   const size = input.valueAsNumber;
   const valid = remaining > 0 && input.validity.valid;
   const start = document.querySelector("#start-formative");
   start.disabled = !valid;
   start.textContent = valid ? `Start practicing ${size} ${size === 1 ? "card" : "cards"}`
-    : remaining || !selectedCategories.size ? "Start practicing" : "No cards remaining";
+    : remaining || !course.selectedCategories.size ? "Start practicing" : "No cards remaining";
   document.querySelector("#formative-history").textContent =
-    `${completedFormativeIds.size} of ${formativeCards.length} cards completed · ${remaining} remaining for this selection` +
-    (!selectedCategories.size ? " · Select at least one category." : remaining && !valid ? ` · Enter a whole number from 1 to ${remaining}.` : "");
-  document.querySelector("#reset-formative").disabled = completedFormativeIds.size === 0;
+    `${course.completed.size} of ${course.pool.length} cards completed · ${remaining} remaining for this selection` +
+    (!course.selectedCategories.size ? " · Select at least one category." : remaining && !valid ? ` · Enter a whole number from 1 to ${remaining}.` : "");
+  document.querySelector("#reset-formative").disabled = course.completed.size === 0;
 }
 
-function showFormativeHome() {
-  setScreen("formative-home");
-  main.innerHTML = `<section class="welcome"><div><h1 tabindex="-1">La Familia y la Ropa</h1><p class="intro">A separate quiz with ${formativeTerms.length} Formative terms and ${formativeChallenges.length} Spanish questions.</p></div></section><section class="home-grid" aria-label="Family and clothing quiz setup"><div class="setup-card"><h2>Quiz setup</h2>
+function showCourseHome() {
+  const course = courses[activeSet];
+  setScreen("course-home");
+  main.innerHTML = `<section class="welcome"><div><h1 tabindex="-1">${course.title}</h1><p class="intro">${course.intro}</p></div></section><section class="home-grid" aria-label="${course.title} quiz setup"><div class="setup-card"><h2>Quiz setup</h2>
     <fieldset id="quiz-categories"><legend>Categories</legend>
-      ${quizCategories.map(name => `<label><input type="checkbox" value="${name}" ${selectedCategories.has(name) ? "checked" : ""}> ${name} <span data-remaining="${name}"></span></label>`).join("")}
+      ${course.categories.map(name => `<label><input type="checkbox" value="${name}" ${course.selectedCategories.has(name) ? "checked" : ""}> ${name} <span data-remaining="${name}"></span></label>`).join("")}
     </fieldset>
-    <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool"><option value="all">Vocabulary and Spanish questions</option><option value="clues">Spanish questions only</option></select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${formativeTerms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
+    <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool"><option value="all">Vocabulary and Spanish questions</option><option value="clues">Spanish questions only</option></select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${course.terms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
   document.querySelector("#quiz-categories").onchange = ({ target }) => {
-    if (target.checked) selectedCategories.add(target.value);
-    else selectedCategories.delete(target.value);
-    updateFormativeAvailability(true);
+    if (target.checked) course.selectedCategories.add(target.value);
+    else course.selectedCategories.delete(target.value);
+    updateCourseAvailability(true);
   };
-  document.querySelector("#formative-direction").value = formativeDirection;
-  document.querySelector("#formative-pool").value = cluesOnly ? "clues" : "all";
-  document.querySelector("#formative-mode").value = formativeMode;
-  document.querySelector("#formative-direction").onchange = (event) => { formativeDirection = event.target.value; };
+  document.querySelector("#formative-direction").value = course.direction;
+  document.querySelector("#formative-pool").value = course.cluesOnly ? "clues" : "all";
+  document.querySelector("#formative-mode").value = course.mode;
+  document.querySelector("#formative-direction").onchange = (event) => { course.direction = event.target.value; };
   document.querySelector("#formative-pool").onchange = (event) => {
-    cluesOnly = event.target.value === "clues";
-    updateFormativeAvailability(true);
+    course.cluesOnly = event.target.value === "clues";
+    updateCourseAvailability(true);
   };
   document.querySelector("#formative-count").oninput = (event) => {
-    if (event.target.validity.valid) formativeCount = event.target.valueAsNumber;
-    updateFormativeAvailability();
+    if (event.target.validity.valid) course.count = event.target.valueAsNumber;
+    updateCourseAvailability();
   };
-  document.querySelector("#formative-mode").onchange = (event) => { formativeMode = event.target.value; };
+  document.querySelector("#formative-mode").onchange = (event) => { course.mode = event.target.value; };
   document.querySelector("#reset-formative").onclick = () => {
-    completedFormativeIds.clear();
-    savePracticeHistory(formativeHistoryKey, completedFormativeIds);
-    updateFormativeAvailability(true);
+    course.completed.clear();
+    savePracticeHistory(course.historyKey, course.completed);
+    updateCourseAvailability(true);
   };
-  updateFormativeAvailability(true);
+  updateCourseAvailability(true);
   document.querySelector("#start-formative").onclick = startNewRound;
-  document.querySelector("#browse-formative").onclick = () => showVocabulary(true);
+  document.querySelector("#browse-formative").onclick = () => showVocabulary(course);
 }
 function startNewRound() {
-  if (activeSet === "formative") {
-    const remaining = selectedFormativeCards(unfinishedFormativeCards());
+  const course = courses[activeSet];
+  if (course) {
+    const remaining = selectedCourseCards(unfinishedCourseCards());
     if (!remaining.length) {
-      sessions.formative = session = null;
+      sessions[activeSet] = session = null;
       return showHome();
     }
-    const size = Math.min(remaining.length, formativeCount ?? remaining.length);
+    const size = Math.min(remaining.length, course.count ?? remaining.length);
     if (remaining.length === size) return startSession(remaining);
-    if (size === 1 || cluesOnly) return startSession(remaining, size);
+    if (size === 1 || course.cluesOnly) return startSession(remaining, size);
     const terms = shuffle(remaining.filter(card => !card.challenge));
     const clues = shuffle(remaining.filter(card => card.challenge));
     const targetClues = Math.min(Math.ceil(size / 5), Math.max(4, Math.round(size / 10)));
@@ -284,20 +313,22 @@ function startNewRound() {
   startSession(freshCards, Math.min(count, freshCards.length));
 }
 function startSession(selected, size = selected.length) {
+  const course = courses[activeSet];
   stopSpeechRecognition();
-  session = createSession(selected, activeSet === "formative" ? selectedFormativeCards(formativeTerms) : cards, {
-    direction: activeSet === "formative" ? formativeDirection : direction,
+  session = createSession(selected, course ? selectedCourseCards(course.terms) : cards, {
+    direction: course ? course.direction : direction,
     count: size,
-    mode: activeSet === "formative" ? formativeMode : mode,
-    weights: activeSet === "formative" ? {} : practiceWeights(),
+    mode: course ? course.mode : mode,
+    weights: course ? {} : practiceWeights(),
   });
   sessions[activeSet] = session;
   renderQuestion();
 }
 function startTest(selectedCards) {
+  const course = courses[activeSet];
   stopSpeechRecognition();
   const testCards = [...selectedCards];
-  session = createSession(testCards, activeSet === "formative" ? selectedFormativeCards(formativeTerms) : cards, {
+  session = createSession(testCards, course ? selectedCourseCards(course.terms) : cards, {
     direction: session.direction,
     count: testCards.length,
     mode: session.mode,
@@ -308,6 +339,7 @@ function startTest(selectedCards) {
 }
 
 function renderQuestion(focusTarget) {
+  const course = courses[activeSet];
   stopSpeechRecognition();
   if (session.index >= session.questions.length) return showResults();
   setScreen("question");
@@ -318,10 +350,10 @@ function renderQuestion(focusTarget) {
     (session.questions[session.index]?.skipped
       ? { correct: false, choice: null }
       : null);
-  if (activeSet === "formative" && !session.testMode &&
-      session.cardStates[question.card.id].complete && !completedFormativeIds.has(question.card.id)) {
-    completedFormativeIds.add(question.card.id);
-    savePracticeHistory(formativeHistoryKey, completedFormativeIds);
+  if (course && !session.testMode &&
+      session.cardStates[question.card.id].complete && !course.completed.has(question.card.id)) {
+    course.completed.add(question.card.id);
+    savePracticeHistory(course.historyKey, course.completed);
   }
   const showCorrect = question.revealed || response?.correct;
   const total = session.questions.length;
@@ -332,7 +364,7 @@ function renderQuestion(focusTarget) {
   const answerLanguage = question.direction === "es-en" ? "en" : "es";
   const promptLanguage = question.direction === "en-es" ? "en" : "es";
   const taskLabel = question.direction === "es-es" ? "ANSWER" : "MEANING";
-  main.innerHTML = `<section class="practice-shell"><div class="practice-top"><button class="text-button" id="back">← ${activeSet === "formative" ? "Quiz" : "Practice"} setup</button><span class="pill">${session.testMode ? "TEST · " : ""}${directionLabel}</span></div><div class="progress-heading"><span>Question <b>${session.index + 1}</b> of ${total}</span><div class="session-stats"><span id="score" role="status"><b>${session.correct}</b> correct out of <b>${session.answered}</b> answered</span>${session.testMode ? "" : `<span id="skipped-count" role="status"><b>${session.skipCount}</b> skipped</span>`}</div></div><progress max="${session.totalCards}" value="${session.completed}" aria-label="Cards completed">${session.completed} / ${session.totalCards}</progress><div class="question-card"><div class="question-meta"><span class="eyebrow">${session.testMode ? "TEST · " : ""}${session.mode === "typed" ? "TYPE THE" : "CHOOSE THE"} ${answerLanguage === "en" ? "ENGLISH" : "SPANISH"} ${taskLabel}</span>${activeSet === "original" ? `<button id="mark-done" class="known-toggle" type="button" aria-pressed="${isDone}">${isDone ? "Marked as already done" : "Mark as already done"}</button>` : ""}</div>${response ? `<div tabindex="-1" class="feedback ${response.correct ? "success" : "try-again"}"><strong><span aria-hidden="true">${response.correct ? "✓" : response.choice === null ? "→" : "✕"}</span> ${response.correct ? "Correct!" : response.choice === null ? "Skipped" : "Incorrect"}</strong>${response.reviewPending && response.correct ? "<span>This card will appear again.</span>" : ""}${question.skipped && !question.revealed ? "<span>Still unanswered. This question will appear again.</span>" : ""}</div>` : ""}<h1 tabindex="-1" lang="${promptLanguage}">${escapeHtml(question.prompt)}</h1>${question.revealed ? `<p class="revealed-answer" role="status" tabindex="-1">Correct answer: <strong lang="${answerLanguage}">${escapeHtml(displayAnswer(question.answer))}</strong></p>` : ""}${question.eliminated.length ? '<p class="question-hint" role="status">Two wrong choices removed.</p>' : ""}${
+  main.innerHTML = `<section class="practice-shell"><div class="practice-top"><button class="text-button" id="back">← ${course ? "Quiz" : "Practice"} setup</button><span class="pill">${session.testMode ? "TEST · " : ""}${directionLabel}</span></div><div class="progress-heading"><span>Question <b>${session.index + 1}</b> of ${total}</span><div class="session-stats"><span id="score" role="status"><b>${session.correct}</b> correct out of <b>${session.answered}</b> answered</span>${session.testMode ? "" : `<span id="skipped-count" role="status"><b>${session.skipCount}</b> skipped</span>`}</div></div><progress max="${session.totalCards}" value="${session.completed}" aria-label="Cards completed">${session.completed} / ${session.totalCards}</progress><div class="question-card"><div class="question-meta"><span class="eyebrow">${session.testMode ? "TEST · " : ""}${session.mode === "typed" ? "TYPE THE" : "CHOOSE THE"} ${answerLanguage === "en" ? "ENGLISH" : "SPANISH"} ${taskLabel}</span>${activeSet === "original" ? `<button id="mark-done" class="known-toggle" type="button" aria-pressed="${isDone}">${isDone ? "Marked as already done" : "Mark as already done"}</button>` : ""}</div>${response ? `<div tabindex="-1" class="feedback ${response.correct ? "success" : "try-again"}"><strong><span aria-hidden="true">${response.correct ? "✓" : response.choice === null ? "→" : "✕"}</span> ${response.correct ? "Correct!" : response.choice === null ? "Skipped" : "Incorrect"}</strong>${response.reviewPending && response.correct ? "<span>This card will appear again.</span>" : ""}${question.skipped && !question.revealed ? "<span>Still unanswered. This question will appear again.</span>" : ""}</div>` : ""}<h1 tabindex="-1" lang="${promptLanguage}">${escapeHtml(question.prompt)}</h1>${question.revealed ? `<p class="revealed-answer" role="status" tabindex="-1">Correct answer: <strong lang="${answerLanguage}">${escapeHtml(displayAnswer(question.answer))}</strong></p>` : ""}${question.eliminated.length ? '<p class="question-hint" role="status">Two wrong choices removed.</p>' : ""}${
     session.mode === "typed"
       ? `<div class="typed-answer"><label for="typed-answer">Your answer</label><div class="typed-controls"><input id="typed-answer" type="text" autocomplete="off" value="${escapeHtml(response?.choice ?? "")}" ${response ? "disabled" : ""} aria-label="Your ${answerLanguage === "en" ? "English" : "Spanish"} answer"><button id="speak" class="secondary" type="button" ${response ? "disabled" : ""}>🎙 Speak answer</button></div><p id="speech-status" class="speech-status" role="status" aria-live="polite">Speech input uses your browser's speech recognition, when available.</p></div>`
       : `<div class="answers">${question.options
@@ -542,7 +574,7 @@ function showResults() {
     .filter((state) => state.missed)
     .map((state) => state.card);
   const percentage = Math.round((session.correct / session.answered) * 100);
-  main.innerHTML = `<section class="results"><h1 tabindex="-1">${session.testMode ? "Test results" : activeSet === "formative" ? "Quiz results" : "Practice results"}</h1><div class="result-score"><strong>${session.correct}<span> / ${session.answered}</span></strong><p>cards completed correctly out of ${session.answered} answered</p><p>${session.skipCount} skipped</p><span class="pill">${Number.isFinite(percentage) ? percentage : 0}% ACCURACY</span></div><div class="result-actions">${missed.length ? `<button id="retry" class="primary">Review ${missed.length} ${missed.length === 1 ? "miss" : "misses"} ${arrow}</button>` : ""}${!session.testMode ? `<button id="test-cards" class="${missed.length ? "secondary" : "primary"}">Test these ${session.totalCards} cards</button>` : ""}<button id="again" class="secondary">Practice again ↗</button><button id="setup" class="text-button">Back to setup</button></div>${missed.length ? `<div class="review"><h2>Missed cards</h2>${missed.map((card) => `<div class="review-row"><span lang="es">${escapeHtml(card.es)}</span><span>${escapeHtml(card.en)}</span></div>`).join("")}</div>` : ""}</section>`;
+  main.innerHTML = `<section class="results"><h1 tabindex="-1">${session.testMode ? "Test results" : courses[activeSet] ? "Quiz results" : "Practice results"}</h1><div class="result-score"><strong>${session.correct}<span> / ${session.answered}</span></strong><p>cards completed correctly out of ${session.answered} answered</p><p>${session.skipCount} skipped</p><span class="pill">${Number.isFinite(percentage) ? percentage : 0}% ACCURACY</span></div><div class="result-actions">${missed.length ? `<button id="retry" class="primary">Review ${missed.length} ${missed.length === 1 ? "miss" : "misses"} ${arrow}</button>` : ""}${!session.testMode ? `<button id="test-cards" class="${missed.length ? "secondary" : "primary"}">Test these ${session.totalCards} cards</button>` : ""}<button id="again" class="secondary">Practice again ↗</button><button id="setup" class="text-button">Back to setup</button></div>${missed.length ? `<div class="review"><h2>Missed cards</h2>${missed.map((card) => `<div class="review-row"><span lang="es">${escapeHtml(card.es)}</span><span>${escapeHtml(card.en)}</span></div>`).join("")}</div>` : ""}</section>`;
   if (missed.length)
     document.querySelector("#retry").onclick = () => startSession(missed);
   const testButton = document.querySelector("#test-cards");
@@ -560,11 +592,11 @@ function showResults() {
   focusHeading();
 }
 
-function showVocabulary(formative = false) {
+function showVocabulary(course = null) {
   stopSpeechRecognition();
-  const terms = formative ? formativeTerms : cards;
-  setScreen(formative ? "formative-vocabulary" : "vocabulary");
-  main.innerHTML = `<section class="vocabulary"><h1 tabindex="-1">${formative ? "La Familia y la Ropa" : "Vocabulary"}</h1><p class="intro">All ${terms.length} Spanish terms and their English translations.</p><label class="search-label" for="search">Find a word or phrase</label><input id="search" type="search" placeholder="Search in Spanish or English" autocomplete="off"><div class="word-count" id="word-count" role="status"></div><div id="word-list"></div></section>`;
+  const terms = course ? course.terms : cards;
+  setScreen(course ? "course-vocabulary" : "vocabulary");
+  main.innerHTML = `<section class="vocabulary"><h1 tabindex="-1">${course ? course.title : "Vocabulary"}</h1><p class="intro">All ${terms.length} Spanish terms and their English translations.</p><label class="search-label" for="search">Find a word or phrase</label><input id="search" type="search" placeholder="Search in Spanish or English" autocomplete="off"><div class="word-count" id="word-count" role="status"></div><div id="word-list"></div></section>`;
   const draw = () => {
     const simplify = (text) =>
       text
@@ -573,7 +605,7 @@ function showVocabulary(formative = false) {
         .toLowerCase();
     const query = simplify(document.querySelector("#search").value.trim());
     const filtered = terms.filter((card) =>
-      simplify(`${card.es} ${card.en} ${card.category}`).includes(query),
+      simplify(`${card.es} ${card.en} ${card.category} ${card.useLabel ?? ""}`).includes(query),
     );
     document.querySelector("#word-count").textContent =
       `${filtered.length} of ${terms.length} terms`;
@@ -581,7 +613,7 @@ function showVocabulary(formative = false) {
       ? filtered
           .map(
             (card) =>
-              `<div class="word-row"><span class="word-number">${String(terms.indexOf(card) + 1).padStart(2, "0")}</span><strong lang="es">${escapeHtml(card.es)}</strong><span>${escapeHtml(card.en)}</span></div>`,
+              `<div class="word-row"><span class="word-number">${String(terms.indexOf(card) + 1).padStart(2, "0")}</span><strong lang="es">${escapeHtml(card.es)}</strong><span>${escapeHtml(card.en)}${card.useLabel ? `<small class="use-label">${escapeHtml(card.useLabel)}</small>` : ""}</span></div>`,
           )
           .join("")
       : '<p class="empty-state">No matching terms. Try another Spanish or English word.</p>';
@@ -598,6 +630,7 @@ function activateSet(name) {
 }
 practiceTab.onclick = () => activateSet("original");
 formativeTab.onclick = () => activateSet("formative");
+verbsTab.onclick = () => activateSet("verbs");
 vocabularyTab.onclick = () => showVocabulary();
 document.addEventListener("keydown", (event) => {
   if (
@@ -616,7 +649,7 @@ document.addEventListener("keydown", (event) => {
     );
   }
 });
-if (new URLSearchParams(location.search).get("quiz") === "familia-y-ropa") {
-  activeSet = "formative";
-}
+const quizSlug = new URLSearchParams(location.search).get("quiz");
+if (quizSlug === "familia-y-ropa") activeSet = "formative";
+if (quizSlug === "tener-y-ser") activeSet = "verbs";
 showHome();
