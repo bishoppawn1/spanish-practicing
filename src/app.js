@@ -1,6 +1,6 @@
-import { cards } from "./cards.js?v=20261202-1";
-import { formativeChallenges, formativeTerms } from "./formative.js?v=20261202-1";
-import { verbTerms, verbChallenges } from "./verbs.js?v=20261202-1";
+import { cards } from "./cards.js?v=20261202-2";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261202-2";
+import { verbTerms, verbChallenges } from "./verbs.js?v=20261202-2";
 import {
   shuffle,
   createSession,
@@ -13,7 +13,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261202-1";
+} from "./quiz.js?v=20261202-2";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -55,7 +55,7 @@ const courses = {
   }),
   verbs: createCourse({
     title: "Tener y ser",
-    intro: "Practice eight uses of tener and three uses of ser. For ser, description covers appearance, characteristic covers personality, and relationship tells how people are related.",
+    intro: "Practice tener for possession, hair, skin color, family, age, eyes, physical needs, and obligations (tener que). For ser, description covers appearance, characteristic covers personality, and relationship tells how people are related.",
     categories: ["Tener", "Ser"],
     terms: verbTerms, challenges: verbChallenges,
     historyKey: "spanish-practicing-tener-ser-completed-v1",

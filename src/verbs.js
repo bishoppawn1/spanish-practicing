@@ -1,44 +1,44 @@
 // Each use has two translation cards and a separate Spanish identification question.
 const uses = [
   {
-    id: "age", verb: "Tener", label: "la edad", meaning: "age",
-    examples: [["Luis tiene doce años.", "Luis is twelve years old.", ["Luis is 12 years old.", "Luis is twelve.", "Luis is 12."]], ["Ana tiene diez años.", "Ana is ten years old.", ["Ana is 10 years old.", "Ana is ten.", "Ana is 10."]]],
-    clue: "Eva tiene quince años.", distractors: ["possession", "cold", "sleepiness"],
-  },
-  {
     id: "possession", verb: "Tener", label: "la posesión", meaning: "possession",
     examples: [["Ana tiene una bicicleta.", "Ana has a bicycle.", ["Ana has a bike."]], ["Pablo tiene un reloj.", "Pablo has a watch."]],
-    clue: "Clara tiene dos bufandas.", distractors: ["age", "hunger", "fear"],
+    clue: "Clara tiene dos bufandas.", distractors: ["age", "hair", "needs"],
   },
   {
-    id: "hunger", verb: "Tener", label: "el hambre", meaning: "hunger",
-    examples: [["Pablo tiene hambre.", "Pablo is hungry."], ["Ana y Luis tienen hambre.", "Ana and Luis are hungry."]],
-    clue: "Eva tiene hambre.", distractors: ["thirst", "heat", "sleepiness"],
+    id: "hair", verb: "Tener", label: "el pelo", meaning: "hair",
+    examples: [["Clara tiene el pelo largo.", "Clara has long hair."], ["Luis tiene el pelo negro.", "Luis has black hair."]],
+    clue: "Eva tiene el pelo rubio.", distractors: ["eyes", "skin", "family"],
   },
   {
-    id: "thirst", verb: "Tener", label: "la sed", meaning: "thirst",
-    examples: [["Rosa tiene sed.", "Rosa is thirsty."], ["Eva y Ana tienen sed.", "Eva and Ana are thirsty."]],
-    clue: "Luis tiene sed.", distractors: ["hunger", "cold", "fear"],
+    id: "skin", verb: "Tener", label: "el color de la piel", meaning: "skin color",
+    examples: [["Ana tiene la piel clara.", "Ana has light skin.", ["Ana has fair skin."]], ["Luis tiene la piel oscura.", "Luis has dark skin."]],
+    clue: "Eva tiene la piel clara.", distractors: ["hair", "eyes", "age"],
   },
   {
-    id: "heat", verb: "Tener", label: "el calor", meaning: "feeling hot",
-    examples: [["Ana tiene calor.", "Ana feels hot.", ["Ana is hot."]], ["Luis y Eva tienen calor.", "Luis and Eva feel hot.", ["Luis and Eva are hot."]]],
-    clue: "Rosa tiene calor.", distractors: ["cold", "thirst", "fear"],
+    id: "family", verb: "Tener", label: "la familia", meaning: "family",
+    examples: [["Eva tiene dos hermanos.", "Eva has two brothers.", ["Eva has two siblings."]], ["Pablo tiene una hija.", "Pablo has a daughter."]],
+    clue: "Ana tiene tres hermanas.", distractors: ["age", "needs", "obligations"],
   },
   {
-    id: "cold", verb: "Tener", label: "el frío", meaning: "feeling cold",
-    examples: [["Luis tiene frío.", "Luis feels cold.", ["Luis is cold."]], ["Ana y Rosa tienen frío.", "Ana and Rosa feel cold.", ["Ana and Rosa are cold."]]],
-    clue: "Pablo tiene frío.", distractors: ["heat", "sleepiness", "hunger"],
+    id: "age", verb: "Tener", label: "la edad", meaning: "age",
+    examples: [["Luis tiene doce años.", "Luis is twelve years old.", ["Luis is 12 years old.", "Luis is twelve.", "Luis is 12."]], ["Ana tiene diez años.", "Ana is ten years old.", ["Ana is 10 years old.", "Ana is ten.", "Ana is 10."]]],
+    clue: "Eva tiene quince años.", distractors: ["family", "eyes", "obligations"],
   },
   {
-    id: "sleepiness", verb: "Tener", label: "el sueño", meaning: "sleepiness",
-    examples: [["Eva tiene sueño.", "Eva is sleepy."], ["Rosa y Luis tienen sueño.", "Rosa and Luis are sleepy."]],
-    clue: "Clara tiene sueño.", distractors: ["fear", "cold", "thirst"],
+    id: "eyes", verb: "Tener", label: "los ojos", meaning: "eyes",
+    examples: [["Rosa tiene los ojos verdes.", "Rosa has green eyes."], ["Eva tiene los ojos azules.", "Eva has blue eyes."]],
+    clue: "Luis tiene los ojos marrones.", distractors: ["hair", "skin", "age"],
   },
   {
-    id: "fear", verb: "Tener", label: "el miedo", meaning: "fear",
-    examples: [["Luis tiene miedo.", "Luis is afraid.", ["Luis is scared."]], ["Ana y Eva tienen miedo.", "Ana and Eva are afraid.", ["Ana and Eva are scared."]]],
-    clue: "Rosa tiene miedo.", distractors: ["thirst", "hunger", "heat"],
+    id: "needs", verb: "Tener", label: "las necesidades físicas", meaning: "physical needs",
+    examples: [["Ana tiene hambre.", "Ana is hungry."], ["Pablo tiene sed.", "Pablo is thirsty."]],
+    clue: "Luis y Eva tienen sed.", distractors: ["obligations", "family", "possession"],
+  },
+  {
+    id: "obligations", verb: "Tener", label: "las obligaciones", meaning: "obligations (tener que + infinitive)",
+    examples: [["Luis tiene que estudiar.", "Luis has to study.", ["Luis must study."]], ["Ana y Eva tienen que leer.", "Ana and Eva have to read.", ["Ana and Eva must read."]]],
+    clue: "Rosa tiene que hacer la tarea.", distractors: ["needs", "age", "possession"],
   },
   {
     id: "description", verb: "Ser", label: "la descripción", meaning: "description (appearance)",

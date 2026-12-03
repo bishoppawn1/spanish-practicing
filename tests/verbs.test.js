@@ -25,11 +25,18 @@ test("each verb filter covers every use with translations and a four-choice Span
   }
 });
 
+test("the tener questions follow the eight uses on the class list in order", () => {
+  assert.deepEqual(verbChallenges.filter(card => card.category === "Tener").map(card => card.en), [
+    "la posesión", "el pelo", "el color de la piel", "la familia",
+    "la edad", "los ojos", "las necesidades físicas", "las obligaciones",
+  ]);
+});
+
 test("typed translations accept alternative English wording in the English direction", () => {
-  const card = verbTerms.find(card => card.es === "Luis tiene frío.");
+  const card = verbTerms.find(card => card.es === "Luis tiene que estudiar.");
   for (const [direction, score] of [["es-en", 1], ["en-es", 0]]) {
     const session = createSession([card], verbTerms, { direction, mode: "typed" });
-    submitTypedAnswer(session, "Luis is cold");
+    submitTypedAnswer(session, "Luis must study");
     assert.equal(session.correct, score);
   }
 });
