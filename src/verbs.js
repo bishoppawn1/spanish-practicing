@@ -32,8 +32,8 @@ const uses = [
   },
   {
     id: "needs", verb: "Tener", label: "las necesidades físicas", meaning: "physical needs",
-    examples: [["Ana tiene hambre.", "Ana is hungry."], ["Pablo tiene frío.", "Pablo is cold.", ["Pablo feels cold."]]],
-    clue: "Luis y Eva tienen hambre.", distractors: ["obligations", "family", "possession"],
+    examples: [["Ana y Pablo tienen frío.", "Ana and Pablo are cold.", ["Ana and Pablo feel cold."]], ["Pablo tiene frío.", "Pablo is cold.", ["Pablo feels cold."]]],
+    clue: "Luis y Eva tienen frío.", distractors: ["obligations", "family", "possession"],
   },
   {
     id: "obligations", verb: "Tener", label: "las obligaciones", meaning: "obligations (tener que + infinitive)",

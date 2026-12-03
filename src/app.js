@@ -1,6 +1,6 @@
-import { cards } from "./cards.js?v=20261202-3";
-import { formativeChallenges, formativeTerms } from "./formative.js?v=20261202-3";
-import { verbTerms, verbChallenges } from "./verbs.js?v=20261202-3";
+import { cards } from "./cards.js?v=20261202-4";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261202-4";
+import { verbTerms, verbChallenges } from "./verbs.js?v=20261202-4";
 import {
   shuffle,
   createSession,
@@ -13,7 +13,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261202-3";
+} from "./quiz.js?v=20261202-4";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
