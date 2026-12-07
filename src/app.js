@@ -1,6 +1,6 @@
-import { cards } from "./cards.js?v=20261207-1";
-import { formativeChallenges, formativeTerms } from "./formative.js?v=20261207-1";
-import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261207-1";
+import { cards } from "./cards.js?v=20261207-2";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261207-2";
+import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261207-2";
 import {
   shuffle,
   createSession,
@@ -13,7 +13,9 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261207-1";
+} from "./quiz.js?v=20261207-2";
+
+const answerFormatOptions = '<option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option>';
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -214,7 +216,7 @@ function showHome() {
   setScreen("home");
   main.innerHTML = `
     <section class="welcome"><div><h1 tabindex="-1">Spanish practice</h1><p class="intro">${cards.length} terms: greetings, introductions, calendar, weather, activities, food, and expressions.</p></div></section>
-    <section class="home-grid" aria-label="Practice setup"><div class="setup-card"><h2>Practice setup</h2><div class="setup-options"><label>Practice direction<select id="direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Session length<select id="count"><option value="10">10 questions</option><option value="20">20 questions</option><option value="30">30 questions</option><option value="40">40 questions</option><option value="50">50 questions</option><option value="${cards.length}">All ${cards.length} questions</option></select></label><label>Answer format<select id="mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start">Start practicing ${arrow}</button><p class="muted" id="practice-history" role="status"></p><button class="text-button" id="reset-practice">Reset practiced cards</button></div><aside class="topics-card"><h2>Vocabulary</h2><p class="muted">Review or search all ${cards.length} Spanish terms and their English translations.</p><button id="browse" class="text-button">View vocabulary <span aria-hidden="true">→</span></button></aside></section>`;
+    <section class="home-grid" aria-label="Practice setup"><div class="setup-card"><h2>Practice setup</h2><div class="setup-options"><label>Practice direction<select id="direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Session length<select id="count"><option value="10">10 questions</option><option value="20">20 questions</option><option value="30">30 questions</option><option value="40">40 questions</option><option value="50">50 questions</option><option value="${cards.length}">All ${cards.length} questions</option></select></label><label>Answer format<select id="mode">${answerFormatOptions}</select></label></div><button class="primary start" id="start">Start practicing ${arrow}</button><p class="muted" id="practice-history" role="status"></p><button class="text-button" id="reset-practice">Reset practiced cards</button></div><aside class="topics-card"><h2>Vocabulary</h2><p class="muted">Review or search all ${cards.length} Spanish terms and their English translations.</p><button id="browse" class="text-button">View vocabulary <span aria-hidden="true">→</span></button></aside></section>`;
   showSavedReviewButton();
   document.querySelector("#direction").value = direction;
   document.querySelector("#count").value = String(count);
@@ -285,7 +287,7 @@ function showCourseHome() {
     <fieldset id="quiz-categories"><legend>Categories</legend>
       ${course.categories.map(name => `<label><input type="checkbox" value="${name}" ${course.selectedCategories.has(name) ? "checked" : ""}> ${name} <span data-remaining="${name}"></span></label>`).join("")}
     </fieldset>
-    <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool">${Object.entries(course.pools).map(([key, pool]) => `<option value="${key}">${pool.label}</option>`).join("")}</select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${course.terms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
+    <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool">${Object.entries(course.pools).map(([key, pool]) => `<option value="${key}">${pool.label}</option>`).join("")}</select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode">${answerFormatOptions}</select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${course.terms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
   showSavedReviewButton();
   document.querySelector("#quiz-categories").onchange = ({ target }) => {
     if (target.checked) course.selectedCategories.add(target.value);
@@ -339,6 +341,33 @@ function startNewRound() {
   }
   startSession(freshCards, Math.min(count, freshCards.length));
 }
+function showLinkedReviewSetup() {
+  const course = courses[activeSet];
+  setScreen("review-setup");
+  main.innerHTML = `<section class="welcome"><h1 tabindex="-1">Missed-card quiz</h1></section>
+    <section class="setup-card" aria-label="Missed-card quiz setup">
+      <label>Answer format<select id="review-mode">${answerFormatOptions}</select></label>
+      <button class="primary start" id="start-review">Start practicing ${linkedCards.length} ${linkedCards.length === 1 ? "card" : "cards"}</button>
+    </section>`;
+  const format = document.querySelector("#review-mode");
+  format.value = course?.mode ?? mode;
+  document.querySelector("#start-review").onclick = () => {
+    if (course) course.mode = format.value;
+    else mode = format.value;
+    startReview(linkedCards);
+  };
+  focusHeading();
+}
+
+function returnToSetup() {
+  const linkedReview = session.reviewSet === linkedCards;
+  sessions[activeSet] = null;
+  session = null;
+  if (linkedReview) return showLinkedReviewSetup();
+  showHome();
+  focusHeading();
+}
+
 function startReview(selected, reviewSet = selected) {
   startSession(selected, selected.length, { reviewSet });
 }
@@ -399,12 +428,7 @@ function renderQuestion(focusTarget) {
           })
           .join("")}</div>`
   }<div class="question-bottom">${response ? `<div class="feedback-actions">${!response.correct ? `<button id="reveal" class="secondary" ${question.revealed ? "disabled" : ""}>${question.revealed ? "Correct answer shown" : "Show correct answer"}</button>` : ""}<button id="next" class="primary">${!question.skipped && session.index + 1 === total ? "See results" : "Continue to next question"} <span aria-hidden="true">→</span></button></div>` : `<div class="question-tools">${session.mode === "multiple-choice" ? `<button id="hint" class="secondary" ${question.eliminated.length ? "disabled" : ""}>${question.eliminated.length ? "Hint used" : "Hint"}</button>` : ""}<button id="reveal" class="secondary" ${question.revealed ? "disabled" : ""}>${question.revealed ? "Correct answer shown" : "Show correct answer"}</button>${session.testMode ? "" : '<button id="skip" class="text-button">Skip <span aria-hidden="true">→</span></button>'}</div><div class="answer-actions"><button id="self-check" class="secondary" type="button">I got the answer correct</button><button id="self-check-wrong" class="secondary" type="button">I got the answer wrong</button><button id="confirm" class="primary" ${session.mode === "typed" ? "disabled" : question.selected === null ? "disabled" : ""}>Confirm answer</button></div>`}</div></div></section>`;
-  document.querySelector("#back").onclick = () => {
-    sessions[activeSet] = null;
-    session = null;
-    showHome();
-    focusHeading();
-  };
+  document.querySelector("#back").onclick = returnToSetup;
   if (activeSet === "original")
     document.querySelector("#mark-done").onclick = () => {
       markCardDone(question.card, !cardProgress[question.card.id]?.done);
@@ -611,12 +635,7 @@ function showResults() {
   document.querySelector("#again").onclick = reviewSet ? () => startReview(roundCards, reviewSet) : startNewRound;
   const fullReview = document.querySelector("#full-review");
   if (fullReview) fullReview.onclick = () => startReview(reviewSet);
-  document.querySelector("#setup").onclick = () => {
-    sessions[activeSet] = null;
-    session = null;
-    showHome();
-    focusHeading();
-  };
+  document.querySelector("#setup").onclick = returnToSetup;
   focusHeading();
 }
 
@@ -683,5 +702,5 @@ if (quizSlug === "familia-y-ropa") activeSet = "formative";
 if (quizSlug === "tener-y-ser") activeSet = "verbs";
 const reviewIds = new Set((params.get("review") ?? "").split(","));
 const linkedCards = (courses[activeSet]?.pool ?? cards).filter(card => reviewIds.has(card.id));
-if (linkedCards.length) startReview(linkedCards);
+if (linkedCards.length) showLinkedReviewSetup();
 else showHome();
