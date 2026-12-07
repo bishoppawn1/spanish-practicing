@@ -139,7 +139,7 @@ function answerKind(card, key) {
   const text = card[key];
   if (/[¿?]/.test(text) || /^(who|what|when|where|how)\b/i.test(text))
     return "question";
-  if (["months", "days", "seasons"].includes(card.family)) return card.family;
+  if (["months", "days", "seasons", "use-name"].includes(card.family)) return card.family;
   if (/^the (months|days|seasons)\b/i.test(text))
     return `collection-${card.category}`;
   if (
@@ -358,7 +358,7 @@ export function submitTypedAnswer(session, response) {
   if (question.direction === "es-en" && question.card.englishAlternatives) {
     acceptedAnswers.push(...question.card.englishAlternatives.flatMap(typedAnswerVariants));
   }
-  if (question.card.challenge && /^(la|el|los|las) /.test(question.answer)) {
+  if ((question.card.challenge || question.card.family === "use-name") && /^(la|el|los|las) /.test(question.answer)) {
     const noun = question.answer.replace(/^\S+ /, "");
     acceptedAnswers.push(normalizeTypedAnswer(noun));
     if (question.card.category === "Family") {

@@ -1,7 +1,7 @@
 // Each use has two translation cards and a separate Spanish identification question.
 const uses = [
   {
-    id: "possession", verb: "Tener", label: "la posesión", meaning: "possession",
+    id: "possession", verb: "Tener", label: "la posesión", meaning: "possession", classLabel: "possessions",
     examples: [["Ana tiene una bicicleta.", "Ana has a bicycle.", ["Ana has a bike."]], ["Pablo tiene un reloj.", "Pablo has a watch."]],
     clue: "Clara tiene dos bufandas.", distractors: ["age", "hair", "needs"],
   },
@@ -66,11 +66,22 @@ export const verbTerms = uses.flatMap(({ id, verb, label, meaning, detail, examp
   })),
 );
 
-export const verbChallenges = uses.map(({ id, verb, meaning, clue, distractors }) => ({
+export const tenerUseNames = uses.filter(use => use.verb === "Tener").map(use => ({
+  id: `verbs-${use.id}-label`,
+  es: use.label,
+  en: use.classLabel ?? use.meaning,
+  englishAlternatives: use.classLabel ? [use.meaning] : [],
+  category: use.verb,
+  family: "use-name",
+  equivalent: `verbs-${use.id}-label`,
+}));
+
+export const verbChallenges = uses.map(({ id, verb, meaning, classLabel, clue, distractors }) => ({
   id: `verbs-${id}-use`,
   category: verb,
   family: id,
   es: `«${clue}» ¿Qué uso de ${verb.toLowerCase()} es?`,
   en: meaning,
+  englishAlternatives: classLabel ? [classLabel] : [],
   challenge: { answerLanguage: "en", distractors: distractors.map(key => englishLabels.get(key)) },
 }));

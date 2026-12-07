@@ -1,6 +1,6 @@
-import { cards } from "./cards.js?v=20261206-1";
-import { formativeChallenges, formativeTerms } from "./formative.js?v=20261206-1";
-import { verbTerms, verbChallenges } from "./verbs.js?v=20261206-1";
+import { cards } from "./cards.js?v=20261206-2";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261206-2";
+import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261206-2";
 import {
   shuffle,
   createSession,
@@ -13,7 +13,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261206-1";
+} from "./quiz.js?v=20261206-2";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -32,15 +32,20 @@ const progressStorageKey = "spanish-practicing-card-progress-v1";
 const cardProgress = loadCardProgress();
 const practiceHistoryKey = "spanish-practicing-practiced-cards-v1";
 const practicedCardIds = new Set(loadPracticeHistory(practiceHistoryKey, cards));
-function createCourse({ title, intro, categories, terms, challenges, historyKey, categoryOf }) {
+function createCourse({ title, intro, categories, terms, challenges, useNames, historyKey, categoryOf }) {
   const pool = [...terms, ...challenges];
   return {
-    title, intro, categories, terms, challenges, historyKey, pool, categoryOf,
+    title, intro, categories, terms, historyKey, pool, categoryOf,
+    pools: {
+      all: { label: "Vocabulary and Spanish questions", cards: pool },
+      clues: { label: "Spanish questions only", cards: challenges },
+      ...(useNames ? { names: { label: "Tener use names only", cards: useNames } } : {}),
+    },
     completed: new Set(loadPracticeHistory(historyKey, pool)),
     selectedCategories: new Set(categories),
     direction: "mixed",
     count: null,
-    cluesOnly: false,
+    selectedPool: "all",
     mode: "multiple-choice",
   };
 }
@@ -57,7 +62,7 @@ const courses = {
     title: "Tener y ser",
     intro: "Practice tener for possession, hair, skin color, family, age, eyes, physical needs, and obligations (tener que). For ser, description covers appearance, characteristic covers personality, and relationship tells how people are related.",
     categories: ["Tener", "Ser"],
-    terms: verbTerms, challenges: verbChallenges,
+    terms: [...verbTerms, ...tenerUseNames], challenges: verbChallenges, useNames: tenerUseNames,
     historyKey: "spanish-practicing-tener-ser-completed-v1",
     categoryOf: card => card.category,
   }),
@@ -225,7 +230,7 @@ function selectedCourseCards(pool) {
 
 function unfinishedCourseCards() {
   const course = courses[activeSet];
-  return unpracticedCards(course.cluesOnly ? course.challenges : course.pool, course.completed);
+  return unpracticedCards(course.pools[course.selectedPool].cards, course.completed);
 }
 
 function updateCourseAvailability(syncCount = false) {
@@ -259,18 +264,18 @@ function showCourseHome() {
     <fieldset id="quiz-categories"><legend>Categories</legend>
       ${course.categories.map(name => `<label><input type="checkbox" value="${name}" ${course.selectedCategories.has(name) ? "checked" : ""}> ${name} <span data-remaining="${name}"></span></label>`).join("")}
     </fieldset>
-    <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool"><option value="all">Vocabulary and Spanish questions</option><option value="clues">Spanish questions only</option></select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${course.terms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
+    <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool">${Object.entries(course.pools).map(([key, pool]) => `<option value="${key}">${pool.label}</option>`).join("")}</select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${course.terms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
   document.querySelector("#quiz-categories").onchange = ({ target }) => {
     if (target.checked) course.selectedCategories.add(target.value);
     else course.selectedCategories.delete(target.value);
     updateCourseAvailability(true);
   };
   document.querySelector("#formative-direction").value = course.direction;
-  document.querySelector("#formative-pool").value = course.cluesOnly ? "clues" : "all";
+  document.querySelector("#formative-pool").value = course.selectedPool;
   document.querySelector("#formative-mode").value = course.mode;
   document.querySelector("#formative-direction").onchange = (event) => { course.direction = event.target.value; };
   document.querySelector("#formative-pool").onchange = (event) => {
-    course.cluesOnly = event.target.value === "clues";
+    course.selectedPool = event.target.value;
     updateCourseAvailability(true);
   };
   document.querySelector("#formative-count").oninput = (event) => {
@@ -297,7 +302,7 @@ function startNewRound() {
     }
     const size = Math.min(remaining.length, course.count ?? remaining.length);
     if (remaining.length === size) return startSession(remaining);
-    if (size === 1 || course.cluesOnly) return startSession(remaining, size);
+    if (size === 1 || course.selectedPool !== "all") return startSession(remaining, size);
     const terms = shuffle(remaining.filter(card => !card.challenge));
     const clues = shuffle(remaining.filter(card => card.challenge));
     const targetClues = Math.min(Math.ceil(size / 5), Math.max(4, Math.round(size / 10)));
