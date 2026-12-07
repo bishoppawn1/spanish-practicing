@@ -36,17 +36,17 @@ const uses = [
     clue: "Luis y Eva tienen frío.", distractors: ["obligations", "family", "possession"],
   },
   {
-    id: "obligations", verb: "Tener", label: "las obligaciones", meaning: "obligations (tener que + infinitive)",
+    id: "obligations", verb: "Tener", label: "las obligaciones", meaning: "obligations", detail: "tener que + infinitive",
     examples: [["Luis tiene que estudiar.", "Luis has to study.", ["Luis must study."]], ["Ana y Eva tienen que leer.", "Ana and Eva have to read.", ["Ana and Eva must read."]]],
     clue: "Rosa tiene que hacer la tarea.", distractors: ["needs", "age", "possession"],
   },
   {
-    id: "description", verb: "Ser", label: "la descripción", meaning: "description (appearance)",
+    id: "description", verb: "Ser", label: "la descripción", meaning: "description", detail: "appearance",
     examples: [["Ana es alta.", "Ana is tall."], ["El abrigo de Luis es negro.", "Luis's coat is black."]],
     clue: "Los ojos de Eva son verdes.", distractors: ["characteristic", "relationship", "age"],
   },
   {
-    id: "characteristic", verb: "Ser", label: "la característica", meaning: "characteristic (personality)",
+    id: "characteristic", verb: "Ser", label: "la característica", meaning: "characteristic", detail: "personality",
     examples: [["Pablo es paciente.", "Pablo is patient."], ["Rosa es amable.", "Rosa is kind."]],
     clue: "Luis es cariñoso.", distractors: ["description", "relationship", "possession"],
   },
@@ -57,20 +57,20 @@ const uses = [
   },
 ];
 
-const labels = new Map(uses.map(use => [use.id, use.label]));
+const englishLabels = new Map(uses.map(use => [use.id, use.meaning]));
 
-export const verbTerms = uses.flatMap(({ id, verb, meaning, examples }) =>
+export const verbTerms = uses.flatMap(({ id, verb, label, meaning, detail, examples }) =>
   examples.map(([es, en, englishAlternatives = []], index) => ({
     id: `verbs-${id}-${index + 1}`, es, en, englishAlternatives, category: verb, family: id,
-    equivalent: `verbs-${id}-${index + 1}`, useLabel: `${labels.get(id)} · ${meaning}`,
+    equivalent: `verbs-${id}-${index + 1}`, useLabel: `${label} · ${meaning}${detail ? ` (${detail})` : ""}`,
   })),
 );
 
-export const verbChallenges = uses.map(({ id, verb, label, clue, distractors }) => ({
+export const verbChallenges = uses.map(({ id, verb, meaning, clue, distractors }) => ({
   id: `verbs-${id}-use`,
   category: verb,
   family: id,
   es: `«${clue}» ¿Qué uso de ${verb.toLowerCase()} es?`,
-  en: label,
-  challenge: { distractors: distractors.map(key => labels.get(key)) },
+  en: meaning,
+  challenge: { answerLanguage: "en", distractors: distractors.map(key => englishLabels.get(key)) },
 }));

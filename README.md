@@ -64,6 +64,6 @@ The vocabulary follows the source order and keeps alternate terms together. Span
 
 ## Tener y ser
 
-[Open the Tener y ser quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=tener-y-ser). Each use has two sentence translations and one Spanish question asking you to identify the use. The eight tener topics are possession, hair, skin color, family, age, eyes, physical needs, and obligations (*tener que* + infinitive). The ser questions distinguish physical description, personality characteristics, and relationships. Search the quiz terms by sentence or use to see examples with their Spanish and English labels.
+[Open the Tener y ser quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=tener-y-ser). Each use has two sentence translations and one Spanish question asking you to identify the use in English. The eight tener topics are possession, hair, skin color, family, age, eyes, physical needs, and obligations (*tener que* + infinitive). The ser questions distinguish physical description, personality characteristics, and relationships. Search the quiz terms by sentence or use to see examples with their Spanish and English labels.
 
 Choose Tener, Ser, or both. The quiz shares the family course’s question counts, language directions, answer formats, hints, skip reviews, scoring, missed-card review, and end-of-round test. Each course saves its own completed cards.

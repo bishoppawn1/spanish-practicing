@@ -16,7 +16,7 @@ test("each verb filter covers every use with translations and a four-choice Span
     for (const card of [...terms, ...clues]) {
       for (const direction of ["es-en", "en-es"]) {
         const question = makeQuestion(card, terms, direction);
-        assert.equal(question.direction, card.challenge ? "es-es" : direction);
+        assert.equal(question.direction, card.challenge ? "es-en" : direction);
         assert.equal(new Set(question.options).size, 4);
         assert.ok(question.options.every(Boolean));
         assert.ok(question.options.includes(question.answer));
@@ -27,8 +27,8 @@ test("each verb filter covers every use with translations and a four-choice Span
 
 test("the tener questions follow the eight uses on the class list in order", () => {
   assert.deepEqual(verbChallenges.filter(card => card.category === "Tener").map(card => card.en), [
-    "la posesión", "el pelo", "el color de la piel", "la familia",
-    "la edad", "los ojos", "las necesidades físicas", "las obligaciones",
+    "possession", "hair", "skin color", "family",
+    "age", "eyes", "physical needs", "obligations",
   ]);
 });
 

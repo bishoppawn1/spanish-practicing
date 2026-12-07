@@ -156,17 +156,18 @@ export function makeQuestion(
   random = Math.random,
 ) {
   if (card.challenge) {
+    const answerLanguage = card.challenge.answerLanguage ?? "es";
     const options = shuffle([card.en, ...card.challenge.distractors], random);
     return {
       card,
-      direction: "es-es",
+      direction: `es-${answerLanguage}`,
       prompt: card.es,
       answer: card.en,
       options,
       optionCards: Object.fromEntries(
         options.map((option) => [
           option,
-          pool.find((candidate) => candidate.es === option) ?? card,
+          pool.find((candidate) => candidate[answerLanguage] === option) ?? card,
         ]),
       ),
       eliminated: [],
