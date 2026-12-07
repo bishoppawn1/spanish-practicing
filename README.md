@@ -21,7 +21,7 @@ A text-only learning app for Spanish greetings, introductions, calendar vocabula
 - **Show correct answer** is available before answering in both formats. Revealing does not affect the score or prevent an answer. After a wrong answer or skip, the button appears next to **Continue to next question**; the answer stays hidden until revealed.
 - **Skip** is available during practice. It leaves the score and answered count unchanged; after you continue, the skipped card returns directly after the next card. A practice session finishes after every card has met its review requirement.
 - After a practice round, choose **Test these cards** to take a test on the exact same cards in a newly randomized order. Tests have no skip button and score one attempt per card; missed answers are shown in results without being requeued.
-- Review your results and practice only missed terms in a fresh session.
+- Choose **Review** on the results screen to practice the missed cards. Repeat that set even after a perfect score, or drill just the cards missed again. Each course keeps its latest missed set available from setup in this browser.
 - Browse or search all 158 terms in Vocabulary. Switching tabs preserves the session; returning to setup or reloading starts fresh.
 - Use keys **1–4** to select a multiple-choice answer, or Tab and Enter to navigate. There is no timer.
 

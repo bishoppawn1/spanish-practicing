@@ -1,6 +1,6 @@
-import { cards } from "./cards.js?v=20261206-2";
-import { formativeChallenges, formativeTerms } from "./formative.js?v=20261206-2";
-import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261206-2";
+import { cards } from "./cards.js?v=20261207-1";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261207-1";
+import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261207-1";
 import {
   shuffle,
   createSession,
@@ -13,7 +13,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261206-2";
+} from "./quiz.js?v=20261207-1";
 
 const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
@@ -136,6 +136,26 @@ function savePracticeHistory(key, ids) {
   }
 }
 
+const lastMissed = {};
+function missedStorageKey() {
+  return `spanish-practicing-${activeSet}-last-missed-v1`;
+}
+
+function showSavedReviewButton() {
+  const pool = courses[activeSet]?.pool ?? cards;
+  if (!lastMissed[activeSet]) {
+    const ids = new Set(loadPracticeHistory(missedStorageKey(), pool));
+    lastMissed[activeSet] = pool.filter(card => ids.has(card.id));
+  }
+  const saved = lastMissed[activeSet];
+  if (!saved.length) return;
+  const button = document.createElement("button");
+  button.className = "secondary";
+  button.textContent = `Review last missed cards (${saved.length})`;
+  button.onclick = () => startReview(saved);
+  main.querySelector(".setup-card").append(button);
+}
+
 function markPracticed(card) {
   if (!practicedCardIds.has(card.id)) {
     practicedCardIds.add(card.id);
@@ -195,6 +215,7 @@ function showHome() {
   main.innerHTML = `
     <section class="welcome"><div><h1 tabindex="-1">Spanish practice</h1><p class="intro">${cards.length} terms: greetings, introductions, calendar, weather, activities, food, and expressions.</p></div></section>
     <section class="home-grid" aria-label="Practice setup"><div class="setup-card"><h2>Practice setup</h2><div class="setup-options"><label>Practice direction<select id="direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Session length<select id="count"><option value="10">10 questions</option><option value="20">20 questions</option><option value="30">30 questions</option><option value="40">40 questions</option><option value="50">50 questions</option><option value="${cards.length}">All ${cards.length} questions</option></select></label><label>Answer format<select id="mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start">Start practicing ${arrow}</button><p class="muted" id="practice-history" role="status"></p><button class="text-button" id="reset-practice">Reset practiced cards</button></div><aside class="topics-card"><h2>Vocabulary</h2><p class="muted">Review or search all ${cards.length} Spanish terms and their English translations.</p><button id="browse" class="text-button">View vocabulary <span aria-hidden="true">→</span></button></aside></section>`;
+  showSavedReviewButton();
   document.querySelector("#direction").value = direction;
   document.querySelector("#count").value = String(count);
   document.querySelector("#mode").value = mode;
@@ -265,6 +286,7 @@ function showCourseHome() {
       ${course.categories.map(name => `<label><input type="checkbox" value="${name}" ${course.selectedCategories.has(name) ? "checked" : ""}> ${name} <span data-remaining="${name}"></span></label>`).join("")}
     </fieldset>
     <div class="setup-options"><label>Vocabulary direction<select id="formative-direction"><option value="mixed">Both English and Spanish</option><option value="es-en">Spanish → English</option><option value="en-es">English → Spanish</option></select></label><label>Question pool<select id="formative-pool">${Object.entries(course.pools).map(([key, pool]) => `<option value="${key}">${pool.label}</option>`).join("")}</select></label><label>Number of questions<input id="formative-count" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="formative-history"></label><label>Answer format<select id="formative-mode"><option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option></select></label></div><button class="primary start" id="start-formative">Start practicing</button><p class="muted" id="formative-history" role="status"></p><button class="text-button" id="reset-formative">Reset course progress</button></div><aside class="topics-card"><h2>Quiz terms</h2><p class="muted">Review the ${course.terms.length} terms in this quiz.</p><button id="browse-formative" class="text-button">View quiz terms <span aria-hidden="true">→</span></button></aside></section>`;
+  showSavedReviewButton();
   document.querySelector("#quiz-categories").onchange = ({ target }) => {
     if (target.checked) course.selectedCategories.add(target.value);
     else course.selectedCategories.delete(target.value);
@@ -317,28 +339,22 @@ function startNewRound() {
   }
   startSession(freshCards, Math.min(count, freshCards.length));
 }
-function startSession(selected, size = selected.length) {
-  const course = courses[activeSet];
-  stopSpeechRecognition();
-  session = createSession(selected, course ? selectedCourseCards(course.terms) : cards, {
-    direction: course ? course.direction : direction,
-    count: size,
-    mode: course ? course.mode : mode,
-    weights: course ? {} : practiceWeights(),
-  });
-  sessions[activeSet] = session;
-  renderQuestion();
+function startReview(selected, reviewSet = selected) {
+  startSession(selected, selected.length, { reviewSet });
 }
-function startTest(selectedCards) {
+
+function startSession(selected, size = selected.length, { reviewSet = null, testMode = false } = {}) {
   const course = courses[activeSet];
   stopSpeechRecognition();
-  const testCards = [...selectedCards];
-  session = createSession(testCards, course ? selectedCourseCards(course.terms) : cards, {
-    direction: session.direction,
-    count: testCards.length,
-    mode: session.mode,
-    testMode: true,
+  const distractors = course && !reviewSet ? selectedCourseCards(course.terms) : course?.terms ?? cards;
+  session = createSession(selected, distractors, {
+    direction: course?.direction ?? direction,
+    count: size,
+    mode: course?.mode ?? mode,
+    weights: course || reviewSet || testMode ? {} : practiceWeights(),
+    testMode,
   });
+  session.reviewSet = reviewSet;
   sessions[activeSet] = session;
   renderQuestion();
 }
@@ -349,13 +365,13 @@ function renderQuestion(focusTarget) {
   if (session.index >= session.questions.length) return showResults();
   setScreen("question");
   const question = session.questions[session.index];
-  if (activeSet === "original" && !session.testMode) markPracticed(question.card);
+  if (activeSet === "original" && !session.testMode && !session.reviewSet) markPracticed(question.card);
   const response =
     session.responses[session.index] ??
     (session.questions[session.index]?.skipped
       ? { correct: false, choice: null }
       : null);
-  if (course && !session.testMode &&
+  if (course && !session.testMode && !session.reviewSet &&
       session.cardStates[question.card.id].complete && !course.completed.has(question.card.id)) {
     course.completed.add(question.card.id);
     savePracticeHistory(course.historyKey, course.completed);
@@ -578,16 +594,23 @@ function showResults() {
   const missed = Object.values(session.cardStates)
     .filter((state) => state.missed)
     .map((state) => state.card);
+  const roundCards = Object.values(session.cardStates).map(state => state.card);
+  const reviewSet = session.reviewSet;
+  if (missed.length && !reviewSet) {
+    lastMissed[activeSet] = missed;
+    savePracticeHistory(missedStorageKey(), missed.map(card => card.id));
+  }
   const percentage = Math.round((session.correct / session.answered) * 100);
-  main.innerHTML = `<section class="results"><h1 tabindex="-1">${session.testMode ? "Test results" : courses[activeSet] ? "Quiz results" : "Practice results"}</h1><div class="result-score"><strong>${session.correct}<span> / ${session.answered}</span></strong><p>cards completed correctly out of ${session.answered} answered</p><p>${session.skipCount} skipped</p><span class="pill">${Number.isFinite(percentage) ? percentage : 0}% ACCURACY</span></div><div class="result-actions">${missed.length ? `<button id="retry" class="primary">Review ${missed.length} ${missed.length === 1 ? "miss" : "misses"} ${arrow}</button>` : ""}${!session.testMode ? `<button id="test-cards" class="${missed.length ? "secondary" : "primary"}">Test these ${session.totalCards} cards</button>` : ""}<button id="again" class="secondary">Practice again ↗</button><button id="setup" class="text-button">Back to setup</button></div>${missed.length ? `<div class="review"><h2>Missed cards</h2>${missed.map((card) => `<div class="review-row"><span lang="es">${escapeHtml(card.es)}</span><span>${escapeHtml(card.en)}</span></div>`).join("")}</div>` : ""}</section>`;
+  main.innerHTML = `<section class="results"><h1 tabindex="-1">${session.testMode ? "Test results" : courses[activeSet] ? "Quiz results" : "Practice results"}</h1><div class="result-score"><strong>${session.correct}<span> / ${session.answered}</span></strong><p>cards completed correctly out of ${session.answered} answered</p><p>${session.skipCount} skipped</p><span class="pill">${Number.isFinite(percentage) ? percentage : 0}% ACCURACY</span></div><div class="result-actions">${missed.length ? `<button id="retry" class="primary">Review ${missed.length} ${missed.length === 1 ? "miss" : "misses"} ${arrow}</button>` : ""}${!session.testMode ? `<button id="test-cards" class="${missed.length ? "secondary" : "primary"}">Test these ${session.totalCards} cards</button>` : ""}<button id="again" class="secondary">${reviewSet ? `Repeat ${roundCards.length === 1 ? "this card" : `these ${roundCards.length} cards`}` : "Practice again ↗"}</button>${reviewSet && reviewSet.length > roundCards.length ? `<button id="full-review" class="secondary">Review all ${reviewSet.length} original misses</button>` : ""}<button id="setup" class="text-button">Back to setup</button></div>${missed.length ? `<div class="review"><h2>Missed cards</h2>${missed.map((card) => `<div class="review-row"><span lang="es">${escapeHtml(card.es)}</span><span>${escapeHtml(card.en)}</span></div>`).join("")}</div>` : ""}</section>`;
   if (missed.length)
-    document.querySelector("#retry").onclick = () => startSession(missed);
+    document.querySelector("#retry").onclick = () => startReview(missed, reviewSet ?? missed);
   const testButton = document.querySelector("#test-cards");
   if (testButton) {
-    const exactCards = Object.values(session.cardStates).map((state) => state.card);
-    testButton.onclick = () => startTest(exactCards);
+    testButton.onclick = () => startSession(roundCards, roundCards.length, { testMode: true, reviewSet });
   }
-  document.querySelector("#again").onclick = startNewRound;
+  document.querySelector("#again").onclick = reviewSet ? () => startReview(roundCards, reviewSet) : startNewRound;
+  const fullReview = document.querySelector("#full-review");
+  if (fullReview) fullReview.onclick = () => startReview(reviewSet);
   document.querySelector("#setup").onclick = () => {
     sessions[activeSet] = null;
     session = null;
@@ -654,7 +677,11 @@ document.addEventListener("keydown", (event) => {
     );
   }
 });
-const quizSlug = new URLSearchParams(location.search).get("quiz");
+const params = new URLSearchParams(location.search);
+const quizSlug = params.get("quiz");
 if (quizSlug === "familia-y-ropa") activeSet = "formative";
 if (quizSlug === "tener-y-ser") activeSet = "verbs";
-showHome();
+const reviewIds = new Set((params.get("review") ?? "").split(","));
+const linkedCards = (courses[activeSet]?.pool ?? cards).filter(card => reviewIds.has(card.id));
+if (linkedCards.length) startReview(linkedCards);
+else showHome();
