@@ -220,7 +220,7 @@ export function makeQuestion(
   return {
     card,
     direction,
-    prompt: card.prompts?.[direction] ?? card[promptKey],
+    prompt: card[promptKey],
     answer: card[answerKey],
     options,
     optionCards,
@@ -365,9 +365,10 @@ export function submitTypedAnswer(session, response) {
       acceptedAnswers.push(normalizeTypedAnswer("mi " + noun));
     }
   }
-  const correct = question.card.family === "possessive" && question.direction !== "es-en"
-    ? normalize(response.normalize("NFC")) === normalize(question.answer)
-    : acceptedAnswers.includes(normalizeTypedAnswer(response));
+  if (question.direction === "en-es" && question.card.spanishAlternatives) {
+    acceptedAnswers.push(...question.card.spanishAlternatives.flatMap(typedAnswerVariants));
+  }
+  const correct = acceptedAnswers.includes(normalizeTypedAnswer(response));
   session.responses.push({
     card: question.card,
     choice: response.trim(),

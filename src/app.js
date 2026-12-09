@@ -1,7 +1,7 @@
-import { cards } from "./cards.js?v=20261209-1";
-import { formativeChallenges, formativeTerms } from "./formative.js?v=20261209-1";
-import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261209-1";
-import { possessiveTerms, possessiveChallenges } from "./possessives.js?v=20261209-1";
+import { cards } from "./cards.js?v=20261209-2";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261209-2";
+import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261209-2";
+import { adjectiveCategories, adjectiveTerms, adjectiveChallenges } from "./adjectives.js?v=20261209-2";
 import {
   shuffle,
   createSession,
@@ -14,7 +14,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261209-1";
+} from "./quiz.js?v=20261209-2";
 
 const answerFormatOptions = '<option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option>';
 
@@ -22,10 +22,10 @@ const main = document.querySelector("#main");
 const practiceTab = document.querySelector("#practice-tab");
 const formativeTab = document.querySelector("#formative-tab");
 const verbsTab = document.querySelector("#verbs-tab");
-const possessivesTab = document.querySelector("#possessives-tab");
+const adjectivesTab = document.querySelector("#adjectives-tab");
 const vocabularyTab = document.querySelector("#vocabulary-tab");
 let session = null;
-const sessions = { original: null, formative: null, verbs: null, possessives: null };
+const sessions = { original: null, formative: null, verbs: null, adjectives: null };
 let activeSet = "original";
 let direction = "mixed";
 let count = cards.length;
@@ -62,12 +62,12 @@ const courses = {
     historyKey: "spanish-practicing-formative-completed-v1",
     categoryOf: quizCategory,
   }),
-  possessives: createCourse({
-    title: "Possessive adjectives",
-    intro: "Fill in the blank with one word. The owner tells you which possessive to use. The noun tells you its number and, for nuestro and vuestro, its gender.",
-    categories: ["Singular nouns", "Plural nouns"],
-    terms: possessiveTerms, challenges: possessiveChallenges,
-    historyKey: "spanish-practicing-possessives-completed-v1",
+  adjectives: createCourse({
+    title: "Descriptive adjectives",
+    intro: `Practice ${adjectiveTerms.length} adjectives from La Familia y la Ropa and ${adjectiveChallenges.length} questions in Spanish.`,
+    categories: adjectiveCategories,
+    terms: adjectiveTerms, challenges: adjectiveChallenges,
+    historyKey: "spanish-practicing-adjectives-completed-v1",
     categoryOf: card => card.category,
   }),
   verbs: createCourse({
@@ -96,7 +96,7 @@ const arrow = '<span aria-hidden="true">↗</span>';
 
 function setScreen(name) {
   screen = name;
-  const tabs = { original: practiceTab, formative: formativeTab, verbs: verbsTab, possessives: possessivesTab, vocabulary: vocabularyTab };
+  const tabs = { original: practiceTab, formative: formativeTab, verbs: verbsTab, adjectives: adjectivesTab, vocabulary: vocabularyTab };
   const current = name === "vocabulary" ? vocabularyTab : tabs[activeSet];
   for (const tab of Object.values(tabs)) {
     tab.classList.toggle("active", tab === current);
@@ -689,7 +689,7 @@ function activateSet(name) {
 practiceTab.onclick = () => activateSet("original");
 formativeTab.onclick = () => activateSet("formative");
 verbsTab.onclick = () => activateSet("verbs");
-possessivesTab.onclick = () => activateSet("possessives");
+adjectivesTab.onclick = () => activateSet("adjectives");
 vocabularyTab.onclick = () => showVocabulary();
 document.addEventListener("keydown", (event) => {
   if (
@@ -712,7 +712,7 @@ const params = new URLSearchParams(location.search);
 const quizSlug = params.get("quiz");
 if (quizSlug === "familia-y-ropa") activeSet = "formative";
 if (quizSlug === "tener-y-ser") activeSet = "verbs";
-if (quizSlug === "possessive-adjectives") activeSet = "possessives";
+if (quizSlug === "descriptive-adjectives" || quizSlug === "possessive-adjectives") activeSet = "adjectives";
 const reviewIds = new Set((params.get("review") ?? "").split(","));
 const linkedCards = (courses[activeSet]?.pool ?? cards).filter(card => reviewIds.has(card.id));
 if (linkedCards.length) showLinkedReviewSetup();

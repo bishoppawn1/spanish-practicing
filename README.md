@@ -70,6 +70,6 @@ Choose **Tener use names only** to translate the eight category names in either 
 
 Choose Tener, Ser, or both. The quiz shares the family course’s question counts, language directions, answer formats, hints, skip reviews, scoring, missed-card review, and end-of-round test. Each course saves its own completed cards.
 
-## Possessive adjectives
+## Descriptive adjectives
 
-[Open the possessive adjectives quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=possessive-adjectives). Translate the possessive in 24 phrases or complete 14 Spanish sentences. Select singular nouns, plural nouns, or both. Owner cues distinguish tú, usted, vosotros/vosotras, and ustedes, and identify whose belongings *su* and *sus* refer to. Each answer is one adjective. In Spanish, type *tu* for “your” and *mi* for “my.” The course has its own saved progress and missed-card reviews.
+[Open the descriptive adjectives quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=descriptive-adjectives). Practice appearance, personality, colors, and other descriptions from La Familia y la Ropa. Choose either translation direction or try the Spanish clues. For “annoying,” either *fastidioso* or *molestoso* is correct. Translation cards accept masculine and feminine adjective forms. This course saves its own progress and missed cards.
