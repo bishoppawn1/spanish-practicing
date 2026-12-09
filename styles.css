@@ -718,7 +718,7 @@ input::placeholder {
     gap: 10px;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .site-header {
     height: auto;
     padding: 12px 16px 0;
@@ -740,16 +740,20 @@ input::placeholder {
   }
   .site-header nav {
     width: 100%;
+    flex-wrap: wrap;
     min-height: 44px;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 4px;
   }
   .nav-item {
+    min-height: 44px;
     font-size: 12px;
   }
   .nav-item span {
     font-size: 9px;
   }
+}
+@media (max-width: 600px) {
   main {
     padding: 0 16px;
     min-height: calc(100vh - 84px);

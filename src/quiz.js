@@ -220,7 +220,7 @@ export function makeQuestion(
   return {
     card,
     direction,
-    prompt: card[promptKey],
+    prompt: card.prompts?.[direction] ?? card[promptKey],
     answer: card[answerKey],
     options,
     optionCards,
@@ -365,7 +365,9 @@ export function submitTypedAnswer(session, response) {
       acceptedAnswers.push(normalizeTypedAnswer("mi " + noun));
     }
   }
-  const correct = acceptedAnswers.includes(normalizeTypedAnswer(response));
+  const correct = question.card.family === "possessive" && question.direction !== "es-en"
+    ? normalize(response.normalize("NFC")) === normalize(question.answer)
+    : acceptedAnswers.includes(normalizeTypedAnswer(response));
   session.responses.push({
     card: question.card,
     choice: response.trim(),

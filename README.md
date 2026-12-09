@@ -69,3 +69,7 @@ The vocabulary follows the source order and keeps alternate terms together. Span
 Choose **Tener use names only** to translate the eight category names in either direction. For example, “physical needs” pairs with *las necesidades físicas*. These cards also appear in the full course.
 
 Choose Tener, Ser, or both. The quiz shares the family course’s question counts, language directions, answer formats, hints, skip reviews, scoring, missed-card review, and end-of-round test. Each course saves its own completed cards.
+
+## Possessive adjectives
+
+[Open the possessive adjectives quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=possessive-adjectives). Translate the possessive in 24 phrases or complete 14 Spanish sentences. Select singular nouns, plural nouns, or both. Owner cues distinguish tú, usted, vosotros/vosotras, and ustedes, and identify whose belongings *su* and *sus* refer to. Each answer is one adjective. In Spanish, type *tu* for “your” and *mi* for “my.” The course has its own saved progress and missed-card reviews.
