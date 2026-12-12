@@ -72,4 +72,4 @@ Choose Tener, Ser, or both. The quiz shares the family course’s question count
 
 ## Descriptive adjectives
 
-[Open the descriptive adjectives quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=descriptive-adjectives). Practice appearance, personality, colors, and other descriptions from La Familia y la Ropa. Choose either translation direction or try the Spanish clues. For “annoying,” either *fastidioso* or *molestoso* is correct. Translation cards accept masculine and feminine adjective forms. This course saves its own progress and missed cards.
+[Open the descriptive adjectives quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=descriptive-adjectives). Practice appearance, personality, colors, and other descriptions from La Familia y la Ropa. All 37 cards are direct translations. Choose English to Spanish, Spanish to English, or both. For “annoying,” either *fastidioso* or *molestoso* is correct. Translation cards accept masculine and feminine adjective forms. This course saves its own progress and missed cards.

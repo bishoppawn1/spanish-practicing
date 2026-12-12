@@ -1,22 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adjectiveCategories, adjectiveTerms, adjectiveChallenges } from "../src/adjectives.js";
+import { adjectiveCategories, adjectiveTerms } from "../src/adjectives.js";
 import { formativeTerms } from "../src/formative.js";
 import { makeQuestion, createSession, submitTypedAnswer } from "../src/quiz.js";
 
 test("each adjective filter supports four distinct adjective choices in both directions", () => {
   assert.equal(adjectiveTerms.length, 37);
-  assert.equal(adjectiveChallenges.length, 10);
-  const all = [...adjectiveTerms, ...adjectiveChallenges];
-  assert.equal(new Set(all.map(card => card.id)).size, all.length);
+  assert.equal(new Set(adjectiveTerms.map(card => card.id)).size, adjectiveTerms.length);
   for (const category of adjectiveCategories) {
     const terms = adjectiveTerms.filter(term => term.category === category);
     for (const term of terms) {
       assert.ok(formativeTerms.some(source => source.es === term.es && source.en === term.en));
     }
-    for (const card of all.filter(card => card.category === category)) {
+    for (const card of terms) {
       for (const direction of ["en-es", "es-en"]) {
         const q = makeQuestion(card, terms, direction);
+        assert.equal(q.prompt, direction === "en-es" ? card.en : card.es);
         assert.equal(new Set(q.options).size, 4);
         assert.ok(q.options.every(option => terms.some(term => term[q.direction === "es-en" ? "en" : "es"] === option)));
         assert.ok(q.options.includes(q.answer));
