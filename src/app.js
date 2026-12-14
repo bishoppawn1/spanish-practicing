@@ -1,7 +1,8 @@
-import { cards } from "./cards.js?v=20261211-1";
-import { formativeChallenges, formativeTerms } from "./formative.js?v=20261211-1";
-import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261211-1";
-import { adjectiveCategories, adjectiveTerms } from "./adjectives.js?v=20261211-1";
+import { cards } from "./cards.js?v=20261213-1";
+import { formativeChallenges, formativeTerms } from "./formative.js?v=20261213-1";
+import { verbTerms, verbChallenges, tenerUseNames } from "./verbs.js?v=20261213-1";
+import { adjectiveCategories, adjectiveTerms } from "./adjectives.js?v=20261213-1";
+import { frequencyCategories, frequencyTerms } from "./frequency.js?v=20261213-1";
 import {
   shuffle,
   createSession,
@@ -14,7 +15,7 @@ import {
   unpracticedCards,
   markAnswerCorrect,
   markAnswerWrong,
-} from "./quiz.js?v=20261211-1";
+} from "./quiz.js?v=20261213-1";
 
 const answerFormatOptions = '<option value="multiple-choice">Multiple choice</option><option value="typed">Type the answer</option>';
 
@@ -23,9 +24,10 @@ const practiceTab = document.querySelector("#practice-tab");
 const formativeTab = document.querySelector("#formative-tab");
 const verbsTab = document.querySelector("#verbs-tab");
 const adjectivesTab = document.querySelector("#adjectives-tab");
+const frequencyTab = document.querySelector("#frequency-tab");
 const vocabularyTab = document.querySelector("#vocabulary-tab");
 let session = null;
-const sessions = { original: null, formative: null, verbs: null, adjectives: null };
+const sessions = { original: null, formative: null, verbs: null, adjectives: null, frequency: null };
 let activeSet = "original";
 let direction = "mixed";
 let count = cards.length;
@@ -70,6 +72,14 @@ const courses = {
     historyKey: "spanish-practicing-adjectives-completed-v1",
     categoryOf: card => card.category,
   }),
+  frequency: createCourse({
+    title: "Frequency words",
+    intro: `Practice ${frequencyTerms.length} words and phrases for how often something happens.`,
+    categories: frequencyCategories,
+    terms: frequencyTerms,
+    historyKey: "spanish-practicing-frequency-completed-v1",
+    categoryOf: card => card.category,
+  }),
   verbs: createCourse({
     title: "Tener y ser",
     intro: "Practice tener for possession, hair, skin color, family, age, eyes, physical needs, and obligations (tener que). For ser, description covers appearance, characteristic covers personality, and relationship tells how people are related.",
@@ -96,7 +106,7 @@ const arrow = '<span aria-hidden="true">↗</span>';
 
 function setScreen(name) {
   screen = name;
-  const tabs = { original: practiceTab, formative: formativeTab, verbs: verbsTab, adjectives: adjectivesTab, vocabulary: vocabularyTab };
+  const tabs = { original: practiceTab, formative: formativeTab, verbs: verbsTab, adjectives: adjectivesTab, frequency: frequencyTab, vocabulary: vocabularyTab };
   const current = name === "vocabulary" ? vocabularyTab : tabs[activeSet];
   for (const tab of Object.values(tabs)) {
     tab.classList.toggle("active", tab === current);
@@ -695,6 +705,7 @@ practiceTab.onclick = () => activateSet("original");
 formativeTab.onclick = () => activateSet("formative");
 verbsTab.onclick = () => activateSet("verbs");
 adjectivesTab.onclick = () => activateSet("adjectives");
+frequencyTab.onclick = () => activateSet("frequency");
 vocabularyTab.onclick = () => showVocabulary();
 document.addEventListener("keydown", (event) => {
   if (
@@ -718,6 +729,7 @@ const quizSlug = params.get("quiz");
 if (quizSlug === "familia-y-ropa") activeSet = "formative";
 if (quizSlug === "tener-y-ser") activeSet = "verbs";
 if (quizSlug === "descriptive-adjectives" || quizSlug === "possessive-adjectives") activeSet = "adjectives";
+if (quizSlug === "frequency-words") activeSet = "frequency";
 const reviewIds = new Set((params.get("review") ?? "").split(","));
 const linkedCards = (courses[activeSet]?.pool ?? cards).filter(card => reviewIds.has(card.id));
 if (linkedCards.length) showLinkedReviewSetup();

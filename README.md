@@ -73,3 +73,7 @@ Choose Tener, Ser, or both. The quiz shares the family course’s question count
 ## Descriptive adjectives
 
 [Open the descriptive adjectives quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=descriptive-adjectives). Practice appearance, personality, colors, and other descriptions from La Familia y la Ropa. All 37 cards are direct translations. Choose English to Spanish, Spanish to English, or both. For “annoying,” either *fastidioso* or *molestoso* is correct. Translation cards accept masculine and feminine adjective forms. This course saves its own progress and missed cards.
+
+## Frequency words
+
+[Open the frequency words quiz](https://bishoppawn1.github.io/spanish-practicing/?quiz=frequency-words). Translate 20 common expressions in either direction. Choose **General frequency** for terms like *siempre* and *a veces*, **Specific timing** for phrases like *dos veces al día*, or both. The quiz accepts either term in a pair such as *nunca / jamás* and saves progress separately.

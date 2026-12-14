@@ -1,4 +1,4 @@
-import { formativeTerms } from "./formative.js?v=20261211-1";
+import { formativeTerms } from "./formative.js?v=20261213-1";
 
 const groups = {
   Appearance: ["athletic", "tall", "short", "blonde", "red-haired", "beautiful", "handsome", "ugly", "young", "old"],
